@@ -25,6 +25,13 @@ NEW CONTENT:
 - NEW: Efficient Engine Assembly built-in hullmod (Juni) - increases zero-flux speed bonus.
 - NEW: Optional LunaLib refit button to convert regular Draconis hulls at any Draconis market.
 - NEW: More faction themes, split into separate market and encounter tracks.
+- NEW: Extended Mode support - costs and payouts are adjusted when playing in Extended Mode.
+  - Fleet Admiral August's store charges the same 5-8x ship markup as markets do, in both credits and standing; fighter wings cost 5x credits.
+  - The Ring-Port assault and Stellar Mirror payouts are cut to 30%.
+  - Ring-Port taken by another faction pays 50,000 credits before the quest starts and 150,000 mid-quest (500,000 normally).
+  - The Nanoforge trade grants 1 story point (3 normally).
+  - N.I.S.A. story points start at 2,000,000 credits (1,000,000 normally).
+  - With Nexerelin, Draconis expedition fleets returning from Remnant systems carry at most one Gamma core.
 
 BALANCE CHANGES:
 - Nushi now has Salvo Bank (was Flux Cycler).
@@ -70,6 +77,7 @@ MINOR IMPROVEMENTS:
 - Draconis ship variants reworked; FortySecond Strike variants removed.
 - Fleet Admiral August's opening comms now route through a duty-officer screening layer before he appears in person, consistent with his established unreachability.
 - Added a week-long pacing gate before the nanoforge followup option appears after Ring-Port.
+- Nanoforge trade reward: 500,000 credits and 5 story points -> 1,000,000 credits and 3 story points.
 - US-English spelling normalization (Defence -> Defense, armour -> armor, etc.) across faction names, descriptions, tooltips, README, tips, and dialogue.
   - My battle against UK spelling begins...
 - Rewrote/trimmed the Ladon and Vritra planet descriptions.
@@ -80,6 +88,7 @@ MINOR IMPROVEMENTS:
 
 BUG FIXES:
 - Fixed comm dialogs leaving the previous speaker's portrait on screen instead of resetting to the market/planet view.
+- Fixed Fleet Admiral August's store refusing a purchase that would leave standing exactly at the minimum of 50.
 
 ===============================================================================
 VERSION: Version 0.7.91 (Save-compatible with 0.7.9)

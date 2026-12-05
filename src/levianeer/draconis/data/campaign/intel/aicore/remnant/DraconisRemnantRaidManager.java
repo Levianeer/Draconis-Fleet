@@ -448,6 +448,14 @@ public class DraconisRemnantRaidManager implements EveryFrameScript {
                 alphaCount = 1; // 1 alpha core for long patrols
             }
 
+            // These cores reach the player as guaranteed salvage, which bypasses Extended Mode's
+            // cut to AI core drops (ext_aiCoreDropFraction), so the haul itself is capped there.
+            if (com.fs.starfarer.api.util.Misc.isExtended()) {
+                gammaCount = Math.min(gammaCount, 1);
+                betaCount = 0;
+                alphaCount = 0;
+            }
+
             if (alphaCount > 0) {
                 cargo.addCommodity(Commodities.ALPHA_CORE, alphaCount);
             }

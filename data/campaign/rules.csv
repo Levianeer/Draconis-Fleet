@@ -3384,13 +3384,15 @@ $tag:XLII_fleet_admiral_emil","FireAll XLII_AugustExtPrequestReward","""Noted.""
 He keys something on the console.
 
 ""A small transfer. For services rendered to the Alliance - whether you intended them or not.""",,"Neutral path. August still pays - the intel alone has value."
-XLII_august_ext_prequest_reward,XLII_AugustExtPrequestReward,,"XLII_DeliverExternalReward 500000
+XLII_august_ext_prequest_reward,XLII_AugustExtPrequestReward,,"FireBest XLII_AugustExtPrequestPayout
 $global.XLII_ringPortTaken = true
 $global.XLII_ringPortTakenExternally = true
 $global.XLII_blindEyeVictoryAcked = true
 $global.XLII_blindEyeComplete = true
 BeginMission BlindEyeQuestMission
-FireAll XLII_AdmiralMainMenu",,,"Delivers 500K credits. Sets all resolution flags."
+FireAll XLII_AdmiralMainMenu",,,"Pays out via XLII_AugustExtPrequestPayout (500K, 50K in Extended Mode). Sets all resolution flags."
+XLII_august_ext_prequest_payout,XLII_AugustExtPrequestPayout,,XLII_DeliverExternalReward 500000,,,
+XLII_august_ext_prequest_payout_ext,XLII_AugustExtPrequestPayout,$global.extendedMode,XLII_DeliverExternalReward 50000,,,"Extended Mode pays a tenth, the same cut vanilla makes to commission income (ext_commissionMonthlyIncomeMult). Wins FireBest over the default row on condition count. The mid-quest payout is cut less, see XLII_august_ext_midquest_payout_ext."
 XLII_admiral_ext_midquest_init,DialogOptionSelected,"$option == ring_port_ext_midquest
 $tag:XLII_fleet_admiral_emil","FireAll XLII_AugustExtMidquestContent","The line is quiet for a few brief seconds. When he speaks, the modulated voice carries something that might be controlled anger, might be exhaustion.
 
@@ -3405,14 +3407,16 @@ He keys something on the console. The gesture is clipped.
 
 ""Credits. The contract rate for the outcome, absent the method. Take it. Consider the matter closed.""","1:ring_port_ext_mid_ack:Understood","August pays the reduced rate. The operation's value was in control, not conquest."
 XLII_august_ext_midquest_close,DialogOptionSelected,"$option == ring_port_ext_mid_ack
-$tag:XLII_fleet_admiral_emil","XLII_DeliverExternalReward 500000
+$tag:XLII_fleet_admiral_emil","FireBest XLII_AugustExtMidquestPayout
 $global.XLII_ringPortTaken = true
 $global.XLII_ringPortTakenExternally = true
 $global.XLII_blindEyeVictoryAcked = true
 $global.XLII_blindEyeComplete = true
 $global.XLII_blindEyeMissionActive = false
 BeginMission BlindEyeQuestMission
-FireAll XLII_AdmiralMainMenu",,,"Delivers 500K credits. Also unsets blindEyeMissionActive since the mid-quest assault never completed."
+FireAll XLII_AdmiralMainMenu",,,"Pays out via XLII_AugustExtMidquestPayout (500K, 150K in Extended Mode). Also unsets blindEyeMissionActive since the mid-quest assault never completed."
+XLII_august_ext_midquest_payout,XLII_AugustExtMidquestPayout,,XLII_DeliverExternalReward 500000,,,
+XLII_august_ext_midquest_payout_ext,XLII_AugustExtMidquestPayout,$global.extendedMode,XLII_DeliverExternalReward 150000,,,"Extended Mode pays 30%, the same cut as the assault payout it stands in for (XLII_RingPortAssault.extPayout), so it stays below what the assault pays. Wins FireBest over the default row on condition count."
 "#END [BLIND EYE] Act 4b - August External Debrief",,,,,,
 "#END [BLIND EYE] Quest",,,,,,
 ,,,,,,
@@ -3558,7 +3562,7 @@ XLII_NanoforgeExchange check
 !$global.XLII_nanoforgeQuestComplete","XLII_NanoforgeExchange install
 $global.XLII_nanoforgeQuestComplete = true
 AddCredits 1000000
-AddStoryPoints 3","The silhouette on the screen is still for a long moment.
+FireBest XLII_NanoforgeDeliverSP","The silhouette on the screen is still for a long moment.
 
 ""Some things are better kept off the record. But thank you, truly.""
 
@@ -3570,9 +3574,11 @@ A pause - the first one that doesn't feel like calculated investigation of you.
 
 ""There's a second matter. It isn't ready to hand over yet."" He doesn't say when it will be. ""You won't hear it from me first, when it comes. I'd get used to that, if I were you.""
 
-""Needless to say, this stays between us until then, Commander.""","1:nanoforge_deliver_close:Understood","Timer removed this session: dropped XLII_StoreCurrentDay XLII_longsightUplinkDay from script (nothing reads that key anymore - see the deleted XLII_admiral_main_longsight_signal_opt) and reworded the closing lines so August no longer promises to initiate recontact. Korrin now nudges the player toward the sector-tour path directly (XLII_korrin_c_tour_nudge, fired off $global.XLII_nanoforgeQuestComplete), so the archive-hint/investigated path is the only route to Longsight recontact - see work/outline/main-story-endings.md's ""0b"".
+""Needless to say, this stays between us until then, Commander.""",1:nanoforge_deliver_close:Understood,"Timer removed this session: dropped XLII_StoreCurrentDay XLII_longsightUplinkDay from script (nothing reads that key anymore - see the deleted XLII_admiral_main_longsight_signal_opt) and reworded the closing lines so August no longer promises to initiate recontact. Korrin now nudges the player toward the sector-tour path directly (XLII_korrin_c_tour_nudge, fired off $global.XLII_nanoforgeQuestComplete), so the archive-hint/investigated path is the only route to Longsight recontact - see work/outline/main-story-endings.md's ""0b"".
 
 Mission split (this session): this row's own $global.XLII_nanoforgeQuestComplete = true is both OfficeReferralMission's own COMPLETED trigger and the queue condition for XLII_korrin_c_tour_nudge in korrin_topics.csv. ShapesOfOldMission itself no longer starts here - BeginMission ShapesOfOldMission moved to XLII_korrin_a_tour_nudge_in/_why (this session), so the mission is created by the player's own agreement in that conversation, not automatically at the forge handoff. Korrin proposes the plan there, not August here. ShapesOfOldMission covers the sector tour + Kori archive infiltration, ending at $global.XLII_koriInfiltrationComplete. See ENDING_ROADMAP.md step 3d."
+XLII_nanoforge_deliver_sp,XLII_NanoforgeDeliverSP,,AddStoryPoints 3,,,
+XLII_nanoforge_deliver_sp_ext,XLII_NanoforgeDeliverSP,$global.extendedMode,AddStoryPoints 1,,,"Extended Mode halves story point gain (ext_storyPointsPerLevel), so this gift is halved too, rounded down. Wins FireBest over the default row on condition count."
 XLII_nanoforge_deliver_close,DialogOptionSelected,"$option == nanoforge_deliver_close","EndConversation",,,
 "#END [CHAIN OF CUSTODY] Monroe Vetting",,,,,,
 ,,,,,,
@@ -4336,8 +4342,8 @@ XLII_faller_return_open,DialogOptionSelected,"$option == XLII_faller_return","XL
 ShowPersonVisual false","He already knows. Someone at this station always knows first.
 
 ""Say it anyway.""","1:fallerDone:All three are down. The Rift is receding","Payoff scene. XLII_SetFallerActive is called again rather than assuming the offer scene already created him: the dev ""start quest"" row bypasses the bar entirely, so this cannot rely on him existing. It is idempotent - it returns the cached person when there is one."
-XLII_faller_return_done,DialogOptionSelected,"$option == fallerDone","XLII_CompleteStellarMirrorQuest
-AddCredits 500000","Faller sits with that for a while.
+XLII_faller_return_done,DialogOptionSelected,$option == fallerDone,"XLII_CompleteStellarMirrorQuest
+FireBest XLII_FallerPayout","Faller sits with that for a while.
 
 ""I had a list of things I was going to say when this happened. Wrote it down once."" He doesn't produce it. ""Turns out I don't want to say any of them.""
 
@@ -4349,7 +4355,9 @@ He pushes a credit chit across the table. Your datapad pings before your hand re
 
 He turns the glass another quarter turn and turns his face to look at you, a wolfish grin consumes him.
 
-""Go on, Captain. You're done here.""","1:fallerReturnDone:Leave","Reward is a starting value, not final - see tools/CLAUDE.md. Amount is deliberately not stated in the text (0 of 92 vanilla AddCredits rows name a figure). XLII_CompleteStellarMirrorQuest sets $XLII_stellarMirrorComplete, which both closes StellarMirrorQuestMission and stops XLII_faller_return_add matching."
+""Go on, Captain. You're done here.""",1:fallerReturnDone:Leave,"Reward (500K, 150K in Extended Mode, paid via XLII_FallerPayout) is a starting value, not final - see tools/CLAUDE.md. Amount is deliberately not stated in the text (0 of 92 vanilla AddCredits rows name a figure). XLII_CompleteStellarMirrorQuest sets $XLII_stellarMirrorComplete, which both closes StellarMirrorQuestMission and stops XLII_faller_return_add matching."
+XLII_faller_payout,XLII_FallerPayout,,AddCredits 500000,,,
+XLII_faller_payout_ext,XLII_FallerPayout,$global.extendedMode,AddCredits 150000,,,"Extended Mode pays 30%, the cut vanilla makes to its own one-off windfall (ext_ZGRTurnInValueMult). Wins FireBest over the default row on condition count."
 XLII_faller_return_leave,DialogOptionSelected,"$option == fallerReturnDone","DismissDialog",,,
 "#END [STELLAR MIRROR] Payoff",,,,,,
 "#END [STELLAR MIRROR] Quest",,,,,,

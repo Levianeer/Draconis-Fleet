@@ -237,15 +237,30 @@ public class XLII_AdmiralStore extends BaseCommandPlugin {
         }
     }
 
+    /**
+     * Extended Mode factor for a store ship, applied to both its credit and standing cost. The
+     * store charges bare hull value, so the core's market price multiplier never reaches it and
+     * it has to be applied here, as vanilla does for its own dialog-sold ships (SurplusShipHull).
+     */
+    static float getExtShipMult(ShipAPI.HullSize size) {
+        if (!Misc.isExtended()) return 1f;
+        return Global.getSettings().optFloatFromArray("ext_shipBuyPriceMult", size.ordinal() - 2, 1f);
+    }
+
+    /** Wing counterpart of {@link #getExtShipMult}; credits only, standing cost is unchanged. */
+    static float getExtWingMult() {
+        return Misc.isExtended() ? Global.getSettings().getFloat("ext_fighterPriceMult") : 1f;
+    }
+
     private int calculateCredits(String id) {
         try {
             FighterWingSpecAPI spec = Global.getSettings().getFighterWingSpec(id);
-            if (spec != null) return (int) spec.getBaseValue() * WING_BUNDLE_SIZE;
+            if (spec != null) return (int) (spec.getBaseValue() * WING_BUNDLE_SIZE * getExtWingMult());
         } catch (Exception ignored) {}
 
         try {
             ShipHullSpecAPI hull = Global.getSettings().getHullSpec(id);
-            if (hull != null) return (int) hull.getBaseValue();
+            if (hull != null) return (int) (hull.getBaseValue() * getExtShipMult(hull.getHullSize()));
         } catch (Exception e) {
             log.warn("XLII_AdmiralStore: could not calculate credits for " + id, e);
         }
@@ -261,13 +276,16 @@ public class XLII_AdmiralStore extends BaseCommandPlugin {
 
         try {
             ShipHullSpecAPI hull = Global.getSettings().getHullSpec(id);
-            if (hull != null) return switch (hull.getHullSize()) {
-                case FRIGATE -> 2;
-                case DESTROYER -> 3;
-                case CRUISER -> 4;
-                case CAPITAL_SHIP -> 5;
-                default -> 1;
-            };
+            if (hull != null) {
+                int basePoints = switch (hull.getHullSize()) {
+                    case FRIGATE -> 2;
+                    case DESTROYER -> 3;
+                    case CRUISER -> 4;
+                    case CAPITAL_SHIP -> 5;
+                    default -> 1;
+                };
+                return Math.round(basePoints * getExtShipMult(hull.getHullSize()));
+            }
         } catch (Exception e) {
             log.warn("XLII_AdmiralStore: could not calculate rep for " + id, e);
         }

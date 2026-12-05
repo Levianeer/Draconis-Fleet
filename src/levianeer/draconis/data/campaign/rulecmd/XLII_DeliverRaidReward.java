@@ -14,7 +14,8 @@ import java.util.Map;
 
 /**
  * Delivers the Ring-Port raid reward: credits (scaled by marine losses) and
- * story points (half of those spent during the assault, rounded down).
+ * story points (half of those spent during the assault, rounded down). Extended
+ * Mode pays 30% of the credits.
  * <p>
  * Reward amounts are pre-calculated and stored as global memkeys by
  * XLII_RingPortAssault.finalizeRaid(). This command reads them and applies

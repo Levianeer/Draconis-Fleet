@@ -26,6 +26,7 @@ import com.fs.starfarer.api.impl.campaign.events.OfficerManagerEvent;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.rulecmd.AddRemoveCommodity;
 import com.fs.starfarer.api.impl.campaign.rulecmd.SetStoryOption;
+import com.fs.starfarer.api.util.Misc;
 import levianeer.draconis.data.campaign.characters.XLII_Characters;
 import org.apache.log4j.Logger;
 
@@ -1118,7 +1119,7 @@ public class XLII_RingPortAssault implements InteractionDialogPlugin {
 
         // Reward: credits scaled by marine losses, SP = half of what was spent
         float lossRatio = (float) totalMarinesLost / startingMarines;
-        long creditReward = Math.round(2_000_000L * Math.max(0.5f, 1f - lossRatio));
+        long creditReward = extPayout(Math.round(2_000_000L * Math.max(0.5f, 1f - lossRatio)));
         int spReward = storyPointsSpent / 2;
         mem.set("$XLII_raidCreditReward", creditReward);
         mem.set("$XLII_raidCreditRewardFormatted", String.format("%,.0f", (double) creditReward));
@@ -1139,6 +1140,15 @@ public class XLII_RingPortAssault implements InteractionDialogPlugin {
         log.info("Draconis: XLII_RingPortAssault - raid complete, marines lost: " + totalMarinesLost);
         completeVictory();
         dialog.dismiss();
+    }
+
+    /**
+     * Extended Mode pays 30% of the assault's credits, the cut vanilla makes to its own one-off
+     * windfall (ext_ZGRTurnInValueMult). The mid-quest external capture and Stellar Mirror
+     * payouts in rules.csv are cut by the same factor.
+     */
+    private static long extPayout(long credits) {
+        return Misc.isExtended() ? Math.round(credits * 0.3f) : credits;
     }
 
     // -------------------------------------------------------------------------
@@ -1240,7 +1250,7 @@ public class XLII_RingPortAssault implements InteractionDialogPlugin {
 
         // finalizeRaid() is skipped here, so seed its reward vars or August's debrief prints the raw token
         MemoryAPI mem = Global.getSector().getMemoryWithoutUpdate();
-        long creditReward = 2_000_000L;
+        long creditReward = extPayout(2_000_000L);
         mem.set("$XLII_raidCreditReward", creditReward);
         mem.set("$XLII_raidCreditRewardFormatted", String.format("%,.0f", (double) creditReward));
         mem.set("$XLII_raidSPReward", 0);

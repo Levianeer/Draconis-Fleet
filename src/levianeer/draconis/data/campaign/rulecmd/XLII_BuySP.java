@@ -15,6 +15,7 @@ import java.util.Map;
  * Credits-for-story-point trade (currently NISA, Regin Armaments' client interface, reached via
  * Itoron's comm directory): deducts credits and grants 1 story point.
  * Cost doubles each purchase within a cycle (1M, 2M, 4M, 8M...), resetting each new cycle.
+ * Extended Mode starts the curve at 2M.
  * <p>
  * Called with "display" param to show the current cost in the pre-confirmation dialog.
  * Called with no params to execute the purchase.
@@ -38,7 +39,9 @@ public class XLII_BuySP extends BaseCommandPlugin {
         int currentCycle = Global.getSector().getClock().getCycle();
         int storedCycle = mem.contains(KEY_CYCLE) ? (Integer) mem.get(KEY_CYCLE) : -1;
         int count = (storedCycle == currentCycle && mem.contains(KEY_COUNT)) ? (Integer) mem.get(KEY_COUNT) : 0;
-        return 1_000_000L << count;
+        // Extended Mode halves story point gain (ext_storyPointsPerLevel), so one costs twice as much
+        long base = Misc.isExtended() ? 2_000_000L : 1_000_000L;
+        return base << count;
     }
 
     @Override

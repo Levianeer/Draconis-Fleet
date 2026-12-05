@@ -85,6 +85,17 @@ public class XLII_BuyShip extends BaseCommandPlugin {
             repCost = getReputationCostByHullSize(tempMember);
         }
 
+        // Extended Mode raises the price, not how fast August warms to the player, so his
+        // personal favor is still earned from the unscaled standing cost.
+        float baseRepCost = repCost;
+        if (isWing) {
+            cost = (int) (cost * XLII_AdmiralStore.getExtWingMult());
+        } else {
+            float extMult = XLII_AdmiralStore.getExtShipMult(tempMember.getHullSpec().getHullSize());
+            cost = (int) (cost * extMult);
+            repCost *= extMult;
+        }
+
         if (Global.getSector().getPlayerFleet().getCargo().getCredits().get() < cost) {
             String itemType = isWing ? "wing" : "ship";
             dialog.getTextPanel().addPara("Insufficient credits. This " + itemType + " costs " + Misc.getDGSCredits(cost) + ".");
@@ -95,7 +106,9 @@ public class XLII_BuyShip extends BaseCommandPlugin {
 
         float currentRep = Global.getSector().getPlayerFaction().getRelationship(factionId);
         float newRep = currentRep + repCost; // repCost is negative, so this decreases rep
-        if (newRep < minRep) {
+        // Compared in whole points: scaled costs drift in float, and a purchase that lands exactly
+        // on the floor (a frigate then a capital from 100 standing in Extended Mode) must go through.
+        if (Math.round(newRep * 100) < Math.round(minRep * 100)) {
             dialog.getTextPanel().addPara("This purchase would reduce your standing with the Draconis Defense Alliance too much. " +
                     "(Current: " + Misc.getRoundedValueMaxOneAfterDecimal(currentRep) +
                     ", After purchase: " + Misc.getRoundedValueMaxOneAfterDecimal(newRep) +
@@ -113,7 +126,8 @@ public class XLII_BuyShip extends BaseCommandPlugin {
         FactionAPI faction = Global.getSector().getFaction(factionId);
         Global.getSector().getPlayerFaction().adjustRelationship(factionId, repCost);
 
-        int repChange = (int) (repCost * 100); // Convert to reputation points
+        // Rounded, not truncated: a scaled cost such as -0.02f * 5 lands just under the whole point
+        int repChange = Math.round(repCost * 100);
         dialog.getTextPanel().addPara("Lost " + Math.abs(repChange) + " reputation with " + faction.getDisplayName() + ".",
                 Misc.getNegativeHighlightColor(),
                 "" + Math.abs(repChange));
@@ -129,7 +143,7 @@ public class XLII_BuyShip extends BaseCommandPlugin {
                      " for " + cost + " credits and " + Math.abs(repChange) + " reputation (added to fleet)");
         }
 
-        adjustAdmiralReputation(repCost, dialog);
+        adjustAdmiralReputation(baseRepCost, dialog);
 
         // Update portrait immediately if rep threshold crossed
         XLII_PersonEmilAugust.updatePortrait();
@@ -172,7 +186,7 @@ public class XLII_BuyShip extends BaseCommandPlugin {
     /**
      * Called after a successful ship purchase to increase the admiral's favor.
      *
-     * @param repCost The reputation cost of the purchase (negative value)
+     * @param repCost The reputation cost of the purchase before any Extended Mode scaling (negative value)
      */
     private void adjustAdmiralReputation(float repCost, InteractionDialogAPI dialog) {
         MarketAPI koriMarket = Global.getSector().getEconomy().getMarket("kori_market");
