@@ -51,7 +51,7 @@ public class XLII_OfficeSystem implements SectorGeneratorPlugin {
     public static final String LADON_ID = "ladon";
 
     /** The actual vanilla Remnant Nexus hull (remnant_station2), not a ship standing in for one. */
-    private static final String BASTION_VARIANT = "remnant_station2_Standard";
+    private static final String BASTION_VARIANT = "remnant_station2_DNS";
     /** Stable lookup id - see {@code XLII_ModPlugin} for how this is re-found on load. */
     public static final String BASTION_ID = "XLII_office_bastion";
     private static final float BASTION_ORBIT_RADIUS = 150f;

@@ -1,0 +1,33 @@
+{
+    "displayName": "Standard (DNS)",
+    "fluxCapacitors": 10,
+    "fluxVents": 10,
+    "hullId": "remnant_hangar1",
+    "hullMods": [],
+    "permaMods": [],
+    "sMods": [],
+    "variantId": "remnant_hangar2_DNS",
+    "weaponGroups": [
+        {
+            "autofire": false,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS 001": "XLII_shashka",
+                "WS 002": "XLII_shashka"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS 004": "pdburst",
+                "WS 005": "pdburst"
+            }
+        }
+    ],
+    "wings": [
+        "XLII_tiangou_wing",
+        "XLII_nodus_wing",
+        "XLII_nodus_wing"
+    ]
+}

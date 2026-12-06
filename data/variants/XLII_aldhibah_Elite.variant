@@ -1,6 +1,6 @@
 {
     "displayName": "Elite",
-    "fluxCapacitors": 8,
+    "fluxCapacitors": 9,
     "fluxVents": 0,
     "goalVariant": true,
     "hullId": "XLII_aldhibah",
@@ -29,7 +29,7 @@
         },
         {
             "autofire": true,
-            "mode": "LINKED",
+            "mode": "ALTERNATING",
             "weapons": {
                 "WS 002": "XLII_swordbreaker",
                 "WS 003": "XLII_swordbreaker"

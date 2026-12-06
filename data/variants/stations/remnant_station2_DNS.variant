@@ -1,0 +1,28 @@
+{
+    "displayName": "Standard (DNS)",
+    "fluxCapacitors": 0,
+    "fluxVents": 0,
+    "hullId": "remnant_station2",
+    "hullMods": [],
+    "modules": [
+        {"WS 024": "remnant_armour3_Standard"},
+        {"WS 001": "remnant_weapon_platform1_DNS"},
+        {"WS 030": "remnant_armour3_Standard"},
+        {"WS 007": "remnant_weapon_platform1_DNS"},
+        {"WS 027": "remnant_armour3_Standard"},
+        {"WS 016": "remnant_weapon_platform1_DNS"},
+        {"WS 032": "remnant_shield2_Standard"},
+        {"WS 033": "remnant_shield2_Standard"},
+        {"WS 034": "remnant_shield2_Standard"},
+        {"WS 035": "remnant_weapon_platform2_DNS"},
+        {"WS 036": "remnant_weapon_platform2_DNS"},
+        {"WS 037": "remnant_weapon_platform2_DNS"},
+        {"WS 038": "remnant_weapon_platform2_DNS"},
+        {"WS 039": "remnant_hangar2_DNS"},
+        {"WS 040": "remnant_hangar1_DNS"}
+    ],
+    "permaMods": [],
+    "sMods": [],
+    "variantId": "remnant_station2_DNS",
+    "weaponGroups": []
+}

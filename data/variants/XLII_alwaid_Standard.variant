@@ -1,6 +1,6 @@
 {
     "displayName": "Standard",
-    "fluxCapacitors": 15,
+    "fluxCapacitors": 25,
     "fluxVents": 50,
     "hullId": "XLII_alwaid",
     "hullMods": ["dedicated_targeting_core"],

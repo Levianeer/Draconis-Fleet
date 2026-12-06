@@ -1,0 +1,33 @@
+{
+    "displayName": "Standard",
+    "fluxCapacitors": 10,
+    "fluxVents": 10,
+    "hullId": "remnant_weapon_platform2",
+    "hullMods": [],
+    "permaMods": [],
+    "sMods": [],
+    "variantId": "remnant_weapon_platform2_DNS",
+    "weaponGroups": [
+        {
+            "autofire": false,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS 003": "XLII_shashka",
+                "WS 004": "XLII_shashka"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {"WS 002": "XLII_sovnyalance"}
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS 006": "pdburst",
+                "WS 007": "pdburst"
+            }
+        }
+    ]
+}

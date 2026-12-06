@@ -1,6 +1,6 @@
 {
     "displayName": "Standard",
-    "fluxCapacitors": 5,
+    "fluxCapacitors": 15,
     "fluxVents": 50,
     "hullId": "XLII_tianlong_mk2",
     "hullMods": [
