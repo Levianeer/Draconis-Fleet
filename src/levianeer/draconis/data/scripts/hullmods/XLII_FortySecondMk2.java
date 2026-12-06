@@ -13,7 +13,7 @@ import java.awt.Color;
 /**
  * Upgrade hullmod for XLII_FortySecond: when installed alongside it, increases its
  * MISSILE_AFFECT_CHANCE by UPGRADE_CHANCE_BONUS; does nothing without XLII_FortySecond present.
- * All logic lives in XLII_FortySecond.advanceInCombat, which detects this hullmod by ID.
+ * All logic lives in XLII_FortySecond.advanceMissileDefense, which detects this hullmod by ID.
  */
 public class XLII_FortySecondMk2 extends BaseHullMod {
 

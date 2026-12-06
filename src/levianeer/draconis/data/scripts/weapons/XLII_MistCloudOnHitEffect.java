@@ -43,9 +43,11 @@ public class XLII_MistCloudOnHitEffect implements OnHitEffectPlugin {
         //Global.getSoundPlayer().playSound("vent_flux", 1.0f, 0.7f, impactPoint, new Vector2f());
 
         // Signal the combat plugin to create a cloud at this location.
-        // Include the source owner side in the key so each side's plugin only processes its own missiles.
+        // Include the missile's owner side in the key so each side's plugin only processes its own missiles.
+        // The missile's own owner, not its source's: the source ship becomes owner 100 if it is
+        // destroyed mid-flight, and neither side's plugin would pick up that key.
         if (projectile.getSource() != null) {
-            int ownerSide = projectile.getSource().getOwner();
+            int ownerSide = projectile.getOwner();
             engine.getCustomData().put("XLII_MIST_SPAWN_" + ownerSide + "_" + System.nanoTime(), new Vector2f(impactPoint));
         }
     }

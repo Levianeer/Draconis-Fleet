@@ -126,10 +126,10 @@ public class XLII_ECM_SuiteAI implements ShipSystemAIScript {
 
         for (MissileAPI missile : engine.getMissiles()) {
             if (missile.getSource() == null) continue;
-            // Must check for the enemy owner specifically, not just "not mine" - a friendly missile's
-            // source ship can die mid-flight and become a neutral (owner 100) hulk, which would
-            // otherwise get misread as hostile here.
-            if (missile.getSource().getOwner() != enemyOwner) continue;
+            // The missile's own owner rather than its source's, matching the systems this AI drives -
+            // the source ship can die mid-flight and become a neutral (owner 100) hulk while its
+            // missiles keep their side.
+            if (missile.getOwner() != enemyOwner) continue;
             // Already disabled (fizzling/unguided) missiles aren't worth jamming again.
             if (missile.isFading() || missile.isFizzling() || missile.didDamage()) continue;
             if (missile.isFlare() || (isHijack && isBomb(missile))) continue;

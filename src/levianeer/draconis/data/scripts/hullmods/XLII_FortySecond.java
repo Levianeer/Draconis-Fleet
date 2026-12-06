@@ -1,24 +1,30 @@
 package levianeer.draconis.data.scripts.hullmods;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.combat.CollisionClass;
+import com.fs.starfarer.api.combat.BaseCombatLayeredRenderingPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
+import com.fs.starfarer.api.combat.CombatEngineLayers;
 import com.fs.starfarer.api.combat.GuidedMissileAI;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ViewportAPI;
+import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import levianeer.draconis.data.scripts.shipsystems.XLII_MissileHijackStats;
 import org.apache.log4j.Logger;
 import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.combat.CombatUtils;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -52,20 +58,7 @@ public class XLII_FortySecond extends XLII_SystemHullModBase {
     // ID and bonus for the upgrade hullmod (@XLII_FortySecondMk2)
     public static final String UPGRADE_HULLMOD_ID = "XLII_fortysecond_mk2";
     public static final float UPGRADE_CHANCE_BONUS = 0.3f;
-    private static final Color JAMMER_COLOR = new Color(50, 50, 255, 155);
-    private static final Color CONVERSION_COLOR = new Color(50, 255, 50, 155);
-
-    // Track processed missiles per ship to avoid re-rolling every frame
-    private static final Map<ShipAPI, Set<MissileAPI>> processedMissiles = new HashMap<>();
-    private static CombatEngineAPI lastEngine_FortySecond;
-
-    private static void checkClearProcessedMissiles() {
-        CombatEngineAPI engine = Global.getCombatEngine();
-        if (engine != lastEngine_FortySecond) {
-            lastEngine_FortySecond = engine;
-            processedMissiles.clear();
-        }
-    }
+    private static final Color MARKER_COLOR = new Color(90, 165, 255, 135);
 
     @Override
     public void applyEffectsBeforeShipCreation(HullSize hullSize, MutableShipStatsAPI stats, String id) {
@@ -76,19 +69,24 @@ public class XLII_FortySecond extends XLII_SystemHullModBase {
 
     @Override
     public void advanceInCombat(ShipAPI ship, float amount) {
-        checkClearProcessedMissiles();
-
-        if (ship == null || !ship.isAlive()) {
-            processedMissiles.remove(ship);
-            return;
-        }
+        if (ship == null || !ship.isAlive()) return;
 
         CombatEngineAPI engine = Global.getCombatEngine();
-        if (engine == null || engine.isPaused()) return;
+        // Not in play covers the refit screen, which still calls advanceInCombat
+        if (engine == null || !engine.isEntityInPlay(ship)) return;
+
+        MissileDefenseManager.getOrCreate(engine).register(ship);
+    }
+
+    private static void advanceMissileDefense(CombatEngineAPI engine, ShipAPI ship, ShipState state, float amount) {
+        state.processed.removeIf(m -> m.isFading() || !engine.isEntityInPlay(m));
+        state.locked.removeIf(m -> m.isFading() || !engine.isEntityInPlay(m));
+        XLII_MissileHijackStats.advanceJammedHold(state.jammedHold, amount);
 
         if (ship.getFluxTracker().isOverloaded() ||  // Ship is overloaded (can't use systems)
             ship.isPhased()                          // Ship is phased (can't interact with missiles)
         ) {
+            state.dwell.clear();
             return;
         }
 
@@ -102,120 +100,178 @@ public class XLII_FortySecond extends XLII_SystemHullModBase {
 
         // Use LazyLib's optimized spatial query instead of iterating all missiles
         List<MissileAPI> nearbyMissiles = CombatUtils.getMissilesWithinRange(shipLocation, defenseRange);
-        if (nearbyMissiles.isEmpty()) return;
-
-        Set<MissileAPI> processed = processedMissiles.computeIfAbsent(ship, k -> new HashSet<>());
-
-        // Clean up processed missiles - only check if fading (more efficient)
-        processed.removeIf(MissileAPI::isFading);
+        if (nearbyMissiles.isEmpty()) {
+            state.dwell.clear();
+            return;
+        }
 
         // Pre-square range for faster distance comparisons
         float defenseRangeSq = defenseRange * defenseRange;
 
+        Set<MissileAPI> inRangeLockedNow = new HashSet<>();
         for (MissileAPI missile : nearbyMissiles) {
-            if (processed.contains(missile)) continue;
+            // Already rolled and not holding a lock: failed its roll, or was converted
+            if (state.processed.contains(missile) && !state.locked.contains(missile)) continue;
 
-            if (missile.isFading()) continue;
+            if (missile.isFading() || missile.isFizzling() || missile.isFlare()) continue;
 
             // Skip SLAP-ER torps - defense interacting with them causes bugs in DDA mirror matches
             if ("XLII_SLAP-ER_torp".equals(missile.getProjectileSpecId())) continue;
 
-            ShipAPI source = missile.getSource();
-            if (source == null || source.getOwner() == owner) continue;
+            // The missile's own owner, not its source's: a destroyed launcher becomes owner 100,
+            // which would make a friendly missile it left behind read as hostile.
+            if (missile.getSource() == null || missile.getOwner() == owner) continue;
+
+            if (!(missile.getUnwrappedMissileAI() instanceof GuidedMissileAI)) continue;
 
             // Check if missile is within range using squared distance (avoids expensive sqrt)
             float distSq = MathUtils.getDistanceSquared(shipLocation, missile.getLocation());
             if (distSq > defenseRangeSq) continue;
 
-            // Mark as processed regardless of outcome
-            processed.add(missile);
-
-            // Roll chance to affect this missile (boosted if upgrade hullmod is also installed)
-            float effectiveChance = MISSILE_AFFECT_CHANCE;
-            if (ship.getVariant().hasHullMod(UPGRADE_HULLMOD_ID)) {
-                effectiveChance = Math.min(1f, effectiveChance + UPGRADE_CHANCE_BONUS);
+            if (state.processed.add(missile)) {
+                // Roll chance to affect this missile (boosted if upgrade hullmod is also installed)
+                float effectiveChance = MISSILE_AFFECT_CHANCE;
+                if (ship.getVariant().hasHullMod(UPGRADE_HULLMOD_ID)) {
+                    effectiveChance = Math.min(1f, effectiveChance + UPGRADE_CHANCE_BONUS);
+                }
+                if (Math.random() <= effectiveChance) {
+                    state.locked.add(missile);
+                }
             }
-            if (Math.random() > effectiveChance) continue;
 
-            // Check if missile is guided - unguided missiles can't be retargeted
-            boolean isGuided = missile.getUnwrappedMissileAI() instanceof GuidedMissileAI;
-
-            // 50/50 chance: jam or convert (but only convert if guided)
-            boolean shouldJam = Math.random() < 0.5f;
-
-            if (shouldJam || !isGuided) {
-                // Jam and disable the missile (always jam unguided missiles)
-                jamMissile(missile);
-            } else {
-                // Convert to friendly and retarget (only for guided missiles)
-                convertMissile(missile, ship);
+            if (state.locked.contains(missile)) {
+                inRangeLockedNow.add(missile);
             }
         }
+
+        // Leaving range (or dying) at any point resets dwell progress. The lock itself is kept, so
+        // a missile that comes back in range dwells again without a new roll.
+        state.dwell.keySet().removeIf(m -> !inRangeLockedNow.contains(m));
+
+        for (MissileAPI missile : inRangeLockedNow) {
+            if (XLII_MissileHijackStats.advanceDwell(missile, ship, state.dwell, amount)) {
+                missile.setEccmChanceOverride(1f);
+                state.locked.remove(missile);
+                state.jammedHold.put(missile, XLII_MissileHijackStats.JAMMED_HOLD_TIME);
+            }
+        }
     }
 
-    private void jamMissile(MissileAPI missile) {
-        // Disable missile like ECM Suite
-        missile.setDamageAmount(0);
-        missile.setOwner(100); // Neutral owner
-        missile.setMissileAI(null);
-        missile.setCollisionClass(CollisionClass.NONE);
-        missile.flameOut();
-
-        spawnJamParticle(missile.getLocation());
+    private static class ShipState {
+        // Every missile rolled so far, so each is only rolled once; locked holds those that passed.
+        final Set<MissileAPI> processed = new HashSet<>();
+        final Set<MissileAPI> locked = new HashSet<>();
+        final Map<MissileAPI, Float> dwell = new HashMap<>();
+        // Just-converted missiles and the seconds their closed marker has left on screen
+        final Map<MissileAPI, Float> jammedHold = new HashMap<>();
     }
 
-    private void convertMissile(MissileAPI missile, ShipAPI ship) {
-        // Double-check that this is a guided missile (should already be checked in advance)
-        if (!(missile.getUnwrappedMissileAI() instanceof GuidedMissileAI ai)) {
-            jamMissile(missile);
-            return;
+    /**
+     * Engine-scoped missile defense state for every ship with this hullmod, and the renderer for their
+     * lock markers. Ships are pruned here because advanceInCombat stops being called for one that
+     * retreats or Transverse Jumps out, which would otherwise leave its markers frozen on screen.
+     */
+    private static class MissileDefenseManager extends BaseCombatLayeredRenderingPlugin {
+
+        private static final String ENGINE_KEY = "XLII_fortysecond_missile_defense";
+        private static final EnumSet<CombatEngineLayers> LAYERS = EnumSet.of(CombatEngineLayers.ABOVE_SHIPS_AND_MISSILES_LAYER);
+
+        private final Map<ShipAPI, ShipState> ships = new HashMap<>();
+        private SpriteAPI pickedSprite;
+        private SpriteAPI jammedSprite;
+
+        static MissileDefenseManager getOrCreate(CombatEngineAPI engine) {
+            MissileDefenseManager mgr = (MissileDefenseManager) engine.getCustomData().get(ENGINE_KEY);
+            if (mgr == null) {
+                mgr = new MissileDefenseManager();
+                engine.getCustomData().put(ENGINE_KEY, mgr);
+                engine.addLayeredRenderingPlugin(mgr);
+            }
+            return mgr;
         }
 
-        ShipAPI originalSource = missile.getSource();
-        if (originalSource == null || !originalSource.isAlive()) {
-            jamMissile(missile);
-            return;
+        void register(ShipAPI ship) {
+            ships.computeIfAbsent(ship, k -> new ShipState());
         }
 
-        missile.setOwner(ship.getOwner());
-        missile.setSource(ship);
+        @Override
+        public void advance(float amount) {
+            CombatEngineAPI engine = Global.getCombatEngine();
+            if (engine == null || engine.isPaused()) return;
 
-        // Set collision class to prevent friendly fire while still hitting enemies
-        missile.setCollisionClass(CollisionClass.MISSILE_NO_FF);
+            Iterator<Map.Entry<ShipAPI, ShipState>> it = ships.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<ShipAPI, ShipState> entry = it.next();
+                ShipAPI ship = entry.getKey();
+                if (!ship.isAlive() || !engine.isEntityInPlay(ship)) {
+                    it.remove();
+                    continue;
+                }
+                advanceMissileDefense(engine, ship, entry.getValue(), amount);
+            }
+        }
 
-        ai.setTarget(originalSource);
+        @Override
+        public EnumSet<CombatEngineLayers> getActiveLayers() {
+            return LAYERS;
+        }
 
-        // Set ECCM to help it reach the target
-        missile.setEccmChanceOverride(1f);
+        @Override
+        public float getRenderRadius() {
+            return Float.MAX_VALUE;
+        }
 
-        // Reset missile timer by extending max flight time by elapsed time
-        // This gives the missile a fresh lifetime to reach its new target
-        float elapsedTime = missile.getFlightTime();
-        missile.setMaxFlightTime(missile.getMaxFlightTime() + elapsedTime);
+        @Override
+        public void render(CombatEngineLayers layer, ViewportAPI viewport) {
+            CombatEngineAPI engine = Global.getCombatEngine();
+            if (engine == null) return;
 
-        spawnConversionParticle(missile.getLocation());
-    }
+            if (pickedSprite == null) {
+                pickedSprite = Global.getSettings().getSprite(XLII_MissileHijackStats.MARKER_SPRITE_CATEGORY, XLII_MissileHijackStats.PICKED_SPRITE_ID);
+                jammedSprite = Global.getSettings().getSprite(XLII_MissileHijackStats.MARKER_SPRITE_CATEGORY, XLII_MissileHijackStats.JAMMED_SPRITE_ID);
+            }
+            pickedSprite.setSize(XLII_MissileHijackStats.MARKER_SIZE, XLII_MissileHijackStats.MARKER_SIZE);
+            pickedSprite.setColor(MARKER_COLOR);
+            pickedSprite.setAlphaMult(viewport.getAlphaMult());
+            pickedSprite.setAdditiveBlend();
+            jammedSprite.setColor(MARKER_COLOR);
+            jammedSprite.setAlphaMult(viewport.getAlphaMult());
+            jammedSprite.setAdditiveBlend();
 
-    private void spawnJamParticle(Vector2f location) {
-        Global.getCombatEngine().addHitParticle(
-                location,
-                new Vector2f(0f, 0f),
-                10f,
-                1f,
-                0.15f,
-                JAMMER_COLOR
-        );
-    }
+            for (Map.Entry<ShipAPI, ShipState> shipEntry : ships.entrySet()) {
+                int shipOwner = shipEntry.getKey().getOwner();
+                ShipState state = shipEntry.getValue();
+                // Brackets on every missile holding a lock, in range or not; the diamond only
+                // while it dwells. A lock outlives the missile burning out, hence the fizzle check.
+                for (MissileAPI missile : state.locked) {
+                    if (missile.isFading() || missile.isFizzling() || !engine.isEntityInPlay(missile) || missile.getOwner() == shipOwner) continue;
 
-    private void spawnConversionParticle(Vector2f location) {
-        Global.getCombatEngine().addHitParticle(
-                location,
-                new Vector2f(0f, 0f),
-                10f,
-                1f,
-                0.15f,
-                CONVERSION_COLOR
-        );
+                    Vector2f loc = missile.getLocation();
+                    pickedSprite.renderAtCenter(loc.x, loc.y);
+
+                    Float dwell = state.dwell.get(missile);
+                    if (dwell == null) continue;
+
+                    float size = XLII_MissileHijackStats.getJammedMarkerSize(missile, dwell);
+                    jammedSprite.setSize(size, size);
+                    jammedSprite.renderAtCenter(loc.x, loc.y);
+                }
+            }
+
+            // Just-converted missiles: the closed marker, held in green
+            pickedSprite.setColor(XLII_MissileHijackStats.JAMMED_COLOR);
+            jammedSprite.setColor(XLII_MissileHijackStats.JAMMED_COLOR);
+            jammedSprite.setSize(XLII_MissileHijackStats.MARKER_SIZE, XLII_MissileHijackStats.MARKER_SIZE);
+            for (ShipState state : ships.values()) {
+                for (MissileAPI missile : state.jammedHold.keySet()) {
+                    if (missile.isFading() || !engine.isEntityInPlay(missile)) continue;
+
+                    Vector2f loc = missile.getLocation();
+                    pickedSprite.renderAtCenter(loc.x, loc.y);
+                    jammedSprite.renderAtCenter(loc.x, loc.y);
+                }
+            }
+        }
     }
 
     @Override
@@ -253,9 +309,10 @@ public class XLII_FortySecond extends XLII_SystemHullModBase {
                 Math.round((1f - PROFILE_MULT) * 100f) + "%");
 
         tooltip.addSectionHeading("Missile Defense", Alignment.MID, opad);
-        tooltip.addPara("Ship has a %s chance to jam or convert incoming missiles within range. Jammed missiles are neutralized; guided missiles may instead be retargeted to their source.",
+        tooltip.addPara("Ship has a %s chance to lock onto incoming guided missiles within range, converting and redirecting them toward the ship's target after %s (extended by the missile's ECCM). Unguided missiles are unaffected.",
                 opad, h,
-                Math.round(MISSILE_AFFECT_CHANCE * 100f) + "%");
+                Math.round(MISSILE_AFFECT_CHANCE * 100f) + "%",
+                XLII_MissileHijackStats.DWELL_THRESHOLD + "s");
 
         tooltip.addSectionHeading("Maintenance", new Color(255,100,0) , new Color(105,40,0,175) , Alignment.MID, opad);
         tooltip.addPara("XLII custom hulls require excessive maintenance and do not stand up well under the rigours of prolonged engagements.", opad);

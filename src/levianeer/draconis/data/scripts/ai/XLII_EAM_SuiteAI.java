@@ -129,7 +129,9 @@ public class XLII_EAM_SuiteAI implements ShipSystemAIScript {
 
         for (MissileAPI missile : engine.getMissiles()) {
             if (missile.getSource() == null) continue;
-            if (missile.getSource().getOwner() == ship.getOwner()) continue;
+            // The missile's own owner, not its source's: a destroyed launcher becomes owner 100,
+            // which would make a friendly missile it left behind read as hostile.
+            if (missile.getOwner() == ship.getOwner()) continue;
             if (missile.isFading() || missile.didDamage()) continue;
 
             float distance = MathUtils.getDistance(shipLoc, missile.getLocation());

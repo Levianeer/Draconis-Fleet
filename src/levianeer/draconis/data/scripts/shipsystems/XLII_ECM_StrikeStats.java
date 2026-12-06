@@ -94,10 +94,11 @@ public class XLII_ECM_StrikeStats extends BaseShipSystemScript {
         int enemyOwner = ship.getOwner() == 0 ? 1 : 0;
         List<MissileAPI> nearbyMissiles = CombatUtils.getMissilesWithinRange(lockedTarget, AOE_RADIUS);
         for (MissileAPI missile : nearbyMissiles) {
-            // Must check for the enemy owner specifically, not just "not mine" - a friendly missile's
-            // source ship can die mid-flight and become a neutral (owner 100) hulk, which would
-            // otherwise get misread as hostile here.
-            if (missile.getSource() != null && missile.getSource().getOwner() == enemyOwner) {
+            // The missile's own owner rather than its source's - the source ship can die mid-flight and
+            // become a neutral (owner 100) hulk while its missiles keep their side. Must be the enemy
+            // owner specifically, not just "not mine", so missiles already jammed to owner 100 below
+            // aren't jammed again every frame.
+            if (missile.getSource() != null && missile.getOwner() == enemyOwner) {
                 missile.setDamageAmount(0);
                 missile.setOwner(100);
                 missile.setMissileAI(null);

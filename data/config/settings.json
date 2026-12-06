@@ -296,6 +296,8 @@
 			"XLII_jammer_ring":"graphics/fx/XLII_jammer_ring.png",
 			"XLII_jammer_ring2":"graphics/fx/XLII_jammer_ring2.png",
 			"XLII_jammer_ring_alt":"graphics/fx/XLII_jammer_ring_alt.png",
+			"XLII_msl_picked":"graphics/fx/XLII_msl_picked.png",
+			"XLII_msl_jammed":"graphics/fx/XLII_msl_jammed.png",
 			"XLII_warning_ring":"graphics/fx/shields256ringd.png",
 			"XLII_blur_contrail":"graphics/fx/XLII_blur_contrail.png",
 			"XLII_shock_contrail":"graphics/fx/XLII_shock_contrail.png",

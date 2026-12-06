@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.VectorUtils;
 import org.lazywizard.lazylib.combat.AIUtils;
 import org.lazywizard.lazylib.combat.CombatUtils;
@@ -34,12 +35,21 @@ public class XLII_MissileHijackStats extends BaseShipSystemScript {
     private static final Color RING_COLOR = new Color(255, 90, 165, 40);
     private static final Color CONVERSION_COLOR = new Color(50, 255, 50, 155);
 
-    // Target-lock marker: drawn on each missile currently dwelling in range, shrinks
-    // to nothing exactly as that missile's own dwell timer completes and it converts.
-    private static final String MARKER_SPRITE_CATEGORY = "fx";
-    private static final String MARKER_SPRITE_ID = "XLII_jammer_ring";
+    // Two-stage target-lock marker, drawn on each missile currently dwelling in range: the
+    // picked brackets stay at MARKER_SIZE, and the jammed diamond closes in from
+    // MARKER_START_SIZE_MULT times that as the missile's own dwell timer fills, nesting
+    // inside the brackets exactly as it completes and the missile converts. The closed marker
+    // then stays on the converted missile for JAMMED_HOLD_TIME in JAMMED_COLOR, so it is on
+    // screen long enough to read as closed.
+    // Sprites, sizes and the hold are shared with XLII_FortySecond's passive missile defense.
+    public static final String MARKER_SPRITE_CATEGORY = "fx";
+    public static final String PICKED_SPRITE_ID = "XLII_msl_picked";
+    public static final String JAMMED_SPRITE_ID = "XLII_msl_jammed";
     private static final Color MARKER_COLOR = new Color(255, 90, 165, 200);
-    private static final float MARKER_SIZE = 150f; // full-size px diameter, tune in-game
+    public static final float MARKER_SIZE = 64f; // bracket size, tune in-game
+    private static final float MARKER_START_SIZE_MULT = 2.5f;
+    public static final float JAMMED_HOLD_TIME = 1f;
+    public static final Color JAMMED_COLOR = new Color(50, 255, 50, 200);
 
     // Seconds a missile must stay continuously in range (while the system is ACTIVE)
     // before it converts. Leaving range at any point resets its progress to zero.
@@ -51,11 +61,15 @@ public class XLII_MissileHijackStats extends BaseShipSystemScript {
     // into their original flight time, so a straight reset isn't enough for them to
     // reliably reach a newly-assigned target.
     private static final float CONVERSION_FLIGHT_TIME_MULT = 1.5f;
+    private static final String ORIGINAL_FLIGHT_TIME_KEY = "XLII_hijack_original_flight_time";
 
     private SpriteAPI ringSprite = null;
-    private SpriteAPI markerSprite = null;
+    private SpriteAPI pickedSprite = null;
+    private SpriteAPI jammedSprite = null;
     private boolean textDisplayed = false;
     private final Map<MissileAPI, Float> missileDwellTime = new HashMap<>();
+    // Just-converted missiles and the seconds their closed marker has left on screen
+    private final Map<MissileAPI, Float> jammedHold = new HashMap<>();
 
     public static Color TEXT_COLOR = new Color(200, 200, 200);
 
@@ -64,6 +78,7 @@ public class XLII_MissileHijackStats extends BaseShipSystemScript {
         ShipAPI ship = (ShipAPI) stats.getEntity();
         if (ship == null || ship.isHulk()) {
             missileDwellTime.clear();
+            jammedHold.clear();
             return;
         }
 
@@ -92,10 +107,13 @@ public class XLII_MissileHijackStats extends BaseShipSystemScript {
 
         if (state == State.ACTIVE) {
             trackAndConvertMissiles(ship, effectiveDisableRadius);
-            drawMissileMarkers();
         } else {
             missileDwellTime.clear();
         }
+
+        // Outside ACTIVE too, so a missile converted as the system winds down keeps its marker
+        advanceJammedHold(jammedHold, Global.getCombatEngine().getElapsedInLastFrame());
+        drawMissileMarkers();
     }
 
     // Rendered in screen space so it's pixel-perfect at any zoom level. sizeFraction
@@ -135,8 +153,11 @@ public class XLII_MissileHijackStats extends BaseShipSystemScript {
         List<MissileAPI> nearbyMissiles = CombatUtils.getMissilesWithinRange(ship.getLocation(), effectiveDisableRadius);
         Set<MissileAPI> inRangeNow = new HashSet<>();
         for (MissileAPI missile : nearbyMissiles) {
-            if (missile.getSource() == null || missile.getSource().getOwner() == ship.getOwner()) continue;
+            // The missile's own owner, not its source's: a destroyed launcher becomes owner 100,
+            // which would make a friendly missile it left behind read as hostile.
+            if (missile.getSource() == null || missile.getOwner() == ship.getOwner()) continue;
             if (missile.isFading()) continue;
+            if (missile.isFizzling()) continue;
             if (missile.isFlare()) continue;
             inRangeNow.add(missile);
         }
@@ -144,48 +165,106 @@ public class XLII_MissileHijackStats extends BaseShipSystemScript {
         // Leaving range (or dying) at any point breaks the lock and resets progress.
         missileDwellTime.keySet().removeIf(m -> !inRangeNow.contains(m));
 
-        CombatEntityAPI redirectTarget = null;
         for (MissileAPI missile : inRangeNow) {
-            float threshold = getDwellThreshold(missile);
-            float dwell = missileDwellTime.getOrDefault(missile, 0f) + elapsed;
-            if (dwell < threshold) {
-                missileDwellTime.put(missile, dwell);
-                continue;
-            }
-
-            if (redirectTarget == null) {
-                redirectTarget = ship.getShipTarget();
-                if (redirectTarget == null) redirectTarget = AIUtils.getNearestEnemy(ship);
-            }
-            if (redirectTarget != null) {
-                hijackMissile(missile, ship, redirectTarget);
-                missileDwellTime.remove(missile);
-            } else {
-                // Ready to convert but nothing to redirect at yet - hold at the
-                // threshold and retry next frame instead of losing the lock.
-                missileDwellTime.put(missile, threshold);
+            if (advanceDwell(missile, ship, missileDwellTime, elapsed)) {
+                jammedHold.put(missile, JAMMED_HOLD_TIME);
             }
         }
+    }
+
+    /**
+     * Advances one in-range missile's dwell timer and converts it once the timer fills. Shared with
+     * XLII_FortySecond's passive missile defense, which keeps its own dwell map.
+     *
+     * @return true on the frame the missile converts
+     */
+    public static boolean advanceDwell(MissileAPI missile, ShipAPI ship, Map<MissileAPI, Float> dwellTimes, float elapsed) {
+        float threshold = getDwellThreshold(missile);
+        float dwell = dwellTimes.getOrDefault(missile, 0f) + elapsed;
+        if (dwell < threshold) {
+            dwellTimes.put(missile, dwell);
+            return false;
+        }
+
+        CombatEntityAPI redirectTarget = pickRedirectTarget(ship);
+        if (redirectTarget == null) {
+            // Ready to convert but nothing to redirect at yet - hold at the
+            // threshold and retry next frame instead of losing the lock.
+            dwellTimes.put(missile, threshold);
+            return false;
+        }
+
+        hijackMissile(missile, ship, redirectTarget);
+        dwellTimes.remove(missile);
+        return true;
+    }
+
+    // The ship's own target when that is a live enemy (the player can have an ally or a hulk
+    // selected), otherwise the nearest enemy, preferring real ships over fighters and drones.
+    private static CombatEntityAPI pickRedirectTarget(ShipAPI ship) {
+        ShipAPI shipTarget = ship.getShipTarget();
+        if (shipTarget != null && shipTarget.isAlive() && shipTarget.getOwner() != ship.getOwner()) {
+            return shipTarget;
+        }
+
+        ShipAPI nearestShip = null;
+        ShipAPI nearestSmallCraft = null;
+        float nearestShipDistSq = Float.MAX_VALUE;
+        float nearestSmallCraftDistSq = Float.MAX_VALUE;
+        for (ShipAPI enemy : AIUtils.getEnemiesOnMap(ship)) {
+            // DEM beam drones count as enemy ships but can't be collided with
+            if (enemy.getCollisionClass() == CollisionClass.NONE) continue;
+
+            float distSq = MathUtils.getDistanceSquared(ship.getLocation(), enemy.getLocation());
+            if (enemy.isFighter() || enemy.isDrone()) {
+                if (distSq < nearestSmallCraftDistSq) {
+                    nearestSmallCraftDistSq = distSq;
+                    nearestSmallCraft = enemy;
+                }
+            } else if (distSq < nearestShipDistSq) {
+                nearestShipDistSq = distSq;
+                nearestShip = enemy;
+            }
+        }
+        return nearestShip != null ? nearestShip : nearestSmallCraft;
     }
 
     // Missiles with a better ECCM rating resist the jam signal longer, so their dwell
     // timer takes proportionally longer to fill. 0 ECCM chance is the plain DWELL_THRESHOLD;
     // 1.0 (full ECCM resistance) doubles it.
-    private static float getDwellThreshold(MissileAPI missile) {
+    public static float getDwellThreshold(MissileAPI missile) {
         return DWELL_THRESHOLD * (1f + missile.getECCMChance());
     }
 
-    // Each tracked missile has its own dwell progress, so its marker shrinks
+    // Size of the jammed diamond at this point in a missile's dwell: MARKER_START_SIZE_MULT
+    // times MARKER_SIZE as the dwell starts, down to MARKER_SIZE as it completes.
+    public static float getJammedMarkerSize(MissileAPI missile, float dwell) {
+        float progress = Math.min(1f, dwell / getDwellThreshold(missile));
+        return MARKER_SIZE * (MARKER_START_SIZE_MULT - (MARKER_START_SIZE_MULT - 1f) * progress);
+    }
+
+    // Counts down the hold on each just-converted missile's marker and drops it once that is up.
+    public static void advanceJammedHold(Map<MissileAPI, Float> jammedHold, float elapsed) {
+        jammedHold.replaceAll((missile, remaining) -> remaining - elapsed);
+        jammedHold.values().removeIf(remaining -> remaining <= 0f);
+    }
+
+    // Each tracked missile has its own dwell progress, so its diamond closes in
     // independently of the others. Redrawn fresh every frame from live dwell time.
     private void drawMissileMarkers() {
-        if (missileDwellTime.isEmpty()) return;
+        if (missileDwellTime.isEmpty() && jammedHold.isEmpty()) return;
 
         CombatEngineAPI engine = Global.getCombatEngine();
         ViewportAPI view = engine.getViewport();
         float screenScale = Global.getSettings().getScreenScaleMult();
-        if (markerSprite == null) markerSprite = Global.getSettings().getSprite(MARKER_SPRITE_CATEGORY, MARKER_SPRITE_ID);
-        markerSprite.setColor(MARKER_COLOR);
-        markerSprite.setAdditiveBlend();
+        if (pickedSprite == null) pickedSprite = Global.getSettings().getSprite(MARKER_SPRITE_CATEGORY, PICKED_SPRITE_ID);
+        if (jammedSprite == null) jammedSprite = Global.getSettings().getSprite(MARKER_SPRITE_CATEGORY, JAMMED_SPRITE_ID);
+        float pickedSize = MARKER_SIZE * screenScale / view.getViewMult();
+        pickedSprite.setSize(pickedSize, pickedSize);
+        pickedSprite.setColor(MARKER_COLOR);
+        pickedSprite.setAdditiveBlend();
+        jammedSprite.setColor(MARKER_COLOR);
+        jammedSprite.setAdditiveBlend();
 
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         GL11.glMatrixMode(GL11.GL_PROJECTION);
@@ -197,23 +276,33 @@ public class XLII_MissileHijackStats extends BaseShipSystemScript {
         for (Map.Entry<MissileAPI, Float> entry : missileDwellTime.entrySet()) {
             MissileAPI missile = entry.getKey();
             if (missile.isFading() || !engine.isEntityInPlay(missile)) continue;
-            float sizeFraction = 1f - Math.min(1f, entry.getValue() / getDwellThreshold(missile));
-            if (sizeFraction <= 0f) continue;
-            float radius = MARKER_SIZE * screenScale * sizeFraction / view.getViewMult();
-            markerSprite.setSize(radius, radius);
+            float jammedSize = getJammedMarkerSize(missile, entry.getValue()) * screenScale / view.getViewMult();
+            jammedSprite.setSize(jammedSize, jammedSize);
             // Missiles can be well outside the camera viewport while still within the
             // (much larger) hijack range, unlike the ship-anchored ring above - GL
             // clips off-screen sprites for free, so skip the viewport pre-check here.
-            markerSprite.renderAtCenter(
-                    view.convertWorldXtoScreenX(missile.getLocation().x) * screenScale,
-                    view.convertWorldYtoScreenY(missile.getLocation().y) * screenScale
-            );
+            float x = view.convertWorldXtoScreenX(missile.getLocation().x) * screenScale;
+            float y = view.convertWorldYtoScreenY(missile.getLocation().y) * screenScale;
+            pickedSprite.renderAtCenter(x, y);
+            jammedSprite.renderAtCenter(x, y);
+        }
+
+        // Just-converted missiles: the closed marker, held in green
+        pickedSprite.setColor(JAMMED_COLOR);
+        jammedSprite.setColor(JAMMED_COLOR);
+        jammedSprite.setSize(pickedSize, pickedSize);
+        for (MissileAPI missile : jammedHold.keySet()) {
+            if (missile.isFading() || !engine.isEntityInPlay(missile)) continue;
+            float x = view.convertWorldXtoScreenX(missile.getLocation().x) * screenScale;
+            float y = view.convertWorldYtoScreenY(missile.getLocation().y) * screenScale;
+            pickedSprite.renderAtCenter(x, y);
+            jammedSprite.renderAtCenter(x, y);
         }
         GL11.glPopMatrix();
         GL11.glPopAttrib();
     }
 
-    private void hijackMissile(MissileAPI missile, ShipAPI ship, CombatEntityAPI redirectTarget) {
+    private static void hijackMissile(MissileAPI missile, ShipAPI ship, CombatEntityAPI redirectTarget) {
         missile.setOwner(ship.getOwner());
         missile.setSource(ship);
 
@@ -226,9 +315,20 @@ public class XLII_MissileHijackStats extends BaseShipSystemScript {
 
         missile.setFacing(VectorUtils.getAngle(missile.getLocation(), redirectTarget.getLocation()));
 
+        // Missiles with fizzleOnReachingWeaponRange flame out by distance from their start point, so
+        // restart that from here or the new target is usually out of reach. Copied because setStart
+        // keeps the reference and getLocation() is the live position.
+        missile.setStart(new Vector2f(missile.getLocation()));
+
         // Fresh flight time scaled by CONVERSION_FLIGHT_TIME_MULT to offset time already spent dwelling (see field doc above).
+        // Scaled from the max flight time before the first conversion, so a missile converted back
+        // and forth in a mirror match doesn't compound the bonus.
+        Float originalMaxFlightTime = (Float) missile.getCustomData().get(ORIGINAL_FLIGHT_TIME_KEY);
+        if (originalMaxFlightTime == null) {
+            originalMaxFlightTime = missile.getMaxFlightTime();
+            missile.setCustomData(ORIGINAL_FLIGHT_TIME_KEY, originalMaxFlightTime);
+        }
         float elapsedTime = missile.getFlightTime();
-        float originalMaxFlightTime = missile.getMaxFlightTime();
         missile.setMaxFlightTime(elapsedTime + originalMaxFlightTime * CONVERSION_FLIGHT_TIME_MULT);
 
         spawnConversionParticle(missile.getLocation());
@@ -238,9 +338,10 @@ public class XLII_MissileHijackStats extends BaseShipSystemScript {
     public void unapply(MutableShipStatsAPI stats, String id) {
         textDisplayed = false;
         missileDwellTime.clear();
+        jammedHold.clear();
     }
 
-    private void spawnConversionParticle(Vector2f location) {
+    private static void spawnConversionParticle(Vector2f location) {
         float angle = 0f;
 
         Global.getCombatEngine().addHitParticle(
