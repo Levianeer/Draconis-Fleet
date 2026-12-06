@@ -68,7 +68,11 @@ BALANCE CHANGES:
 - Temporal Slip (Sunsetter, was Time Slip): charge up 4 -> 0.5, active 7 -> 2, down 2 -> 0.5, cooldown 12 -> 4, flux cost 0.25 -> 0.1.
 - Reverse Mass Cycler (was War Emergency Power): cooldown 3 -> 2 (Thorne, Tianbang, Shangshu), 3 -> 4 (Tiangou).
 - ESW Suite: slower activation and shorter active window (charge up 0.5 -> 2, active 12 -> 6, down 0.5 -> 2, cooldown 18 -> 14).
-- Signal Hijack: charge up 0.25 -> 1.5, active 3 -> 6, down 0.25 -> 1.5.
+- Apostate Jammer: charge up 0.25 -> 1.5, active 3 -> 6, down 0.25 -> 1.5.
+- Reworked the Forty Second Battlegroup hullmod's missile defense: it now locks onto incoming guided missiles and converts them after 0.75 seconds in range (longer against ECCM), sending them at the ship's target, instead of instantly jamming or converting them.
+  - Lock chance 25% -> 20%; Howler ECM Suite bonus 25% -> 30%, so the combined 50% is unchanged.
+  - Unguided missiles are no longer affected.
+- Forty Second ships: in-combat CR decay increase after peak performance time runs out 50% -> 100%.
 - Rebalanced fighter wings: Grumium (alt) OP 14 -> 12, wing size 2 -> 4, refit time 25 -> 11; Grumium wing size 3 -> 4, refit time 18 -> 15; Eldsich OP 16 -> 14; Nodus OP 15 -> 14; Tianbang OP 22 -> 20; Shangshu OP 19 -> 18 (attack run range 1500 -> 1200, refit time 20 -> 25); Shangshu Heavy OP 21 -> 22 (attack run range 2000 -> 1200, refit time 25 -> 30).
 
 MINOR IMPROVEMENTS:
@@ -85,10 +89,18 @@ MINOR IMPROVEMENTS:
 - Corrected several characters' posts and ranks.
 - New faction logos for the Alliance and the AIO.
 - Added optional LunaLib support. Required for AuxCog Cores to be usable on Draconis Hulls.
+- New lock markers for the Apostate Jammer and the Forty Second missile defense: brackets appear on a missile when it is picked, a diamond closes into them as the lock builds, and the marker turns green for a moment once the missile converts.
 
 BUG FIXES:
 - Fixed comm dialogs leaving the previous speaker's portrait on screen instead of resetting to the market/planet view.
 - Fixed Fleet Admiral August's store refusing a purchase that would leave standing exactly at the minimum of 50.
+- Fixed the Blackout Jammer, Apostate Jammer and Forty Second missile defense treating a friendly missile as hostile once the ship that launched it was destroyed.
+  - The Evasion Protocol and Breach Jammer AI no longer react to those missiles either.
+- Fixed the Blackout Jammer re-jamming already disabled missiles every frame.
+- Fixed range-limited missiles converted by the Apostate Jammer burning out short of their new target.
+- Fixed the Apostate Jammer sending converted missiles at an allied or destroyed ship when the player had one targeted.
+  - With no valid target they now go for the nearest enemy ship ahead of fighters and drones.
+- Fixed SLAP-ER torpedoes not deploying their mist cloud if their source ship was destroyed mid-flight.
 
 ===============================================================================
 VERSION: Version 0.7.91 (Save-compatible with 0.7.9)
