@@ -92,7 +92,7 @@ public class XLII_BuyShip extends BaseCommandPlugin {
         if (!isWing) {
             float extMult = XLII_AdmiralStore.getExtShipMult(tempMember.getHullSpec().getHullSize());
             cost = (int) (cost * extMult);
-            repCost *= extMult;
+            repCost *= XLII_AdmiralStore.getExtShipRepMult();
         }
 
         if (Global.getSector().getPlayerFleet().getCargo().getCredits().get() < cost) {
@@ -105,8 +105,8 @@ public class XLII_BuyShip extends BaseCommandPlugin {
 
         float currentRep = Global.getSector().getPlayerFaction().getRelationship(factionId);
         float newRep = currentRep + repCost; // repCost is negative, so this decreases rep
-        // Compared in whole points: scaled costs drift in float, and a purchase that lands exactly
-        // on the floor (a frigate then a capital from 100 standing in Extended Mode) must go through.
+        // Compared in whole points: standing drifts in float, and a purchase that lands exactly
+        // on the floor (the fifth capital from 100 standing in Extended Mode) must go through.
         if (Math.round(newRep * 100) < Math.round(minRep * 100)) {
             dialog.getTextPanel().addPara("This purchase would reduce your standing with the Draconis Defense Alliance too much. " +
                     "(Current: " + Misc.getRoundedValueMaxOneAfterDecimal(currentRep) +
@@ -125,7 +125,7 @@ public class XLII_BuyShip extends BaseCommandPlugin {
         FactionAPI faction = Global.getSector().getFaction(factionId);
         Global.getSector().getPlayerFaction().adjustRelationship(factionId, repCost);
 
-        // Rounded, not truncated: a scaled cost such as -0.02f * 5 lands just under the whole point
+        // Rounded, not truncated: a scaled cost can land just under the whole point (-0.02f * 5 does)
         int repChange = Math.round(repCost * 100);
         dialog.getTextPanel().addPara("Lost " + Math.abs(repChange) + " reputation with " + faction.getDisplayName() + ".",
                 Misc.getNegativeHighlightColor(),

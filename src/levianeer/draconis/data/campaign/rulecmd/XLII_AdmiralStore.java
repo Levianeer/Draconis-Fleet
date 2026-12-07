@@ -46,6 +46,7 @@ public class XLII_AdmiralStore extends BaseCommandPlugin {
     private static final int PAGE_SIZE = 4;
     private static final float CRUISER_GATE_REP = 0.25f;
     private static final int WING_BUNDLE_SIZE = 3;
+    private static final float EXT_SHIP_REP_MULT = 2f;
 
     @Override
     public boolean execute(String ruleId, InteractionDialogAPI dialog,
@@ -238,7 +239,7 @@ public class XLII_AdmiralStore extends BaseCommandPlugin {
     }
 
     /**
-     * Extended Mode factor for a store ship, applied to both its credit and standing cost. The
+     * Extended Mode credit factor for a store ship; standing uses {@link #getExtShipRepMult}. The
      * store charges bare hull value, so the core's market price multiplier never reaches it and
      * it has to be applied here, as vanilla does for its own dialog-sold ships (SurplusShipHull).
      * Wings have no counterpart: the core's FighterWingSpec.getBaseValue() already includes
@@ -247,6 +248,15 @@ public class XLII_AdmiralStore extends BaseCommandPlugin {
     static float getExtShipMult(ShipAPI.HullSize size) {
         if (!Misc.isExtended()) return 1f;
         return Global.getSettings().optFloatFromArray("ext_shipBuyPriceMult", size.ordinal() - 2, 1f);
+    }
+
+    /**
+     * Extended Mode standing factor for a store ship. Fixed rather than tied to
+     * ext_shipBuyPriceMult: standing caps at 100 and can't be saved up like credits, and at the
+     * credit factor a capital takes 40 of the 50 points above the purchase floor.
+     */
+    static float getExtShipRepMult() {
+        return Misc.isExtended() ? EXT_SHIP_REP_MULT : 1f;
     }
 
     private int calculateCredits(String id) {
@@ -281,7 +291,7 @@ public class XLII_AdmiralStore extends BaseCommandPlugin {
                     case CAPITAL_SHIP -> 5;
                     default -> 1;
                 };
-                return Math.round(basePoints * getExtShipMult(hull.getHullSize()));
+                return Math.round(basePoints * getExtShipRepMult());
             }
         } catch (Exception e) {
             log.warn("XLII_AdmiralStore: could not calculate rep for " + id, e);
