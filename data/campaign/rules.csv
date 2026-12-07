@@ -1156,7 +1156,8 @@ The line stays open a moment longer than it needs to.
 
 ""I'm no use to you idle, Commander. I'll be aboard.""","1:korrin_recruit_done:Understood","comeAboard puts him in ABOARD_RESERVE. Giving him a command is a separate step, from his contact entry."
 XLII_korrin_recruit_no,DialogOptionSelected,"$option == korrin_recruit_no",,"""Understood."" No inflection. ""The posting isn't going anywhere.""","1:korrin_recruit_done:Understood",
-XLII_korrin_recruit_close,DialogOptionSelected,"$option == korrin_recruit_done","EndConversation",,,
+XLII_korrin_recruit_close,DialogOptionSelected,$option == korrin_recruit_done,"ShowDefaultVisual
+EndConversation",,,
 "#END [KORRIN] Recruitment",,,,,,
 ,,,,,,
 # [KORRIN] Companion Conversation,,,,,,
@@ -2922,7 +2923,8 @@ FireAll XLII_NisaMainMenu","A small onscreen avatar resolves above the feed - a 
 
 ""Hello, Operator! I'm N.I.S.A., your Regin Armaments support assistant. How can I help today?""",,"Moved off Daniel Ancker this session - see the [NISA] SP Exchange section below for the mechanic itself (unchanged, still XLII_BuySP). Voice per Downloads/NISA — Personality & Voice Guide.md: relentlessly cheerful, literal/keyword-driven, addresses the player as Operator, never hints she knows more than her script - the humor is her customer-service register meeting a situation it wasn't written for, not any ominousness in her own tone. She has no knowledge of the Office; see XLII_PersonNisa.java's note on why her faction is DRACONIS, not INTELLIGENCE_OFFICE."
 XLII_nisa_main_opt_leave,XLII_NisaMainMenu,"$tag:XLII_regin_nisa",,,"99:nisa_dismiss:That's all",
-XLII_nisa_dismiss,DialogOptionSelected,"$option == nisa_dismiss","EndConversation","""Thank you for choosing Regin Armaments!"" The avatar's smile doesn't change - it was already smiling the whole time.",,
+XLII_nisa_dismiss,DialogOptionSelected,$option == nisa_dismiss,"ShowDefaultVisual
+EndConversation","""Thank you for choosing Regin Armaments!"" The avatar's smile doesn't change - it was already smiling the whole time.",,ShowDefaultVisual is required: EndConversation alone leaves the portrait up over the market menu (same idiom as vanilla's convEnd).
 "#END [NISA] Greeting",,,,,,
 ,,,,,,
 # [NISA] SP Exchange,,,,,,
@@ -3277,7 +3279,8 @@ XLII_HasMarinesForAssault","$global.XLII_blindEyeDeclined = false
 FireAll XLII_EliasConfirmOptions","He scans his terminal display again, like he's been keeping it open since you left. ""Good. Nothing's changed on my end - watch rotation on the cargo lock is still clear, maintenance window still holds. You have your opening and the force to use it."" He closes the feed channel. ""The moment you launch, I'm inside with you.""",,
 XLII_elias_return_accept_nomines,DialogOptionSelected,"$option == elias_return_accept
 !XLII_HasMarinesForAssault","FireAll XLII_EliasNeedMarinesOptions","He shakes his head. ""Still not yet. The garrison hasn't gotten any thinner since we last talked - First Fleet veterans who've spent two decades hardening that station against exactly this kind of assault. Five hundred marines minimum, same as before. Come back when you have the numbers.""",,
-XLII_elias_return_leave,DialogOptionSelected,"$option == elias_return_leave","EndConversation",,,
+XLII_elias_return_leave,DialogOptionSelected,$option == elias_return_leave,"ShowDefaultVisual
+EndConversation",,,
 XLII_elias_confirm_launch_opt,XLII_EliasConfirmOptions,,,,"1:elias_confirm_launch:Launch the assault",
 XLII_elias_confirm_wait_opt,XLII_EliasConfirmOptions,,,,"2:elias_confirm_wait:Not yet",
 XLII_elias_confirm_launch,DialogOptionSelected,"$option == elias_confirm_launch","XLII_BeginAssault",,,
@@ -3294,7 +3297,8 @@ XLII_elias_dev_opt_skip_fight,XLII_EliasActiveOptions,"$global.isDevMode",,,"10:
 XLII_elias_dev_n_skip_fight,DialogOptionSelected,"$option == elias_dev_skip_fight","XLII_DevSkipRingPortFight",,,"Handler for XLII_elias_dev_opt_skip_fight above."
 XLII_elias_dev_opt_instant_victory,XLII_EliasActiveOptions,"$global.isDevMode",,,"11:elias_dev_instant_victory:>> (dev) instant victory","Dev-only ($global.isDevMode), same location/reasoning as XLII_elias_dev_opt_skip_fight above - see that row's notes for why this moved here from Korrin's Companion Talk menu. Calls the same XLII_DevSkipRingPortVictory rulecmd as before (unchanged) - only the rules.csv wiring moved."
 XLII_elias_dev_n_instant_victory,DialogOptionSelected,"$option == elias_dev_instant_victory","XLII_DevSkipRingPortVictory",,,"Handler for XLII_elias_dev_opt_instant_victory above."
-XLII_elias_active_leave,DialogOptionSelected,"$option == elias_ack","EndConversation",,,
+XLII_elias_active_leave,DialogOptionSelected,$option == elias_ack,"ShowDefaultVisual
+EndConversation",,,
 "#END [BLIND EYE] Act 2 - Korrin / Ring-Port",,,,,,
 ,,,,,,
 # [BLIND EYE] Act 3 - Post-Victory,,,,,,
@@ -3322,7 +3326,8 @@ $global.XLII_blindEyeVictoryAcked","ShowPersonVisual
 XLII_Korrin meet
 FireAll XLII_EliasContactOptions","The line connects. ""Commander.""",,"Permanent contact state after victory acknowledged."
 XLII_elias_contact_opt,XLII_EliasContactOptions,,,,"1:elias_contact_leave:Nothing right now",
-XLII_elias_contact_close,DialogOptionSelected,"$option == elias_contact_leave","EndConversation",,,
+XLII_elias_contact_close,DialogOptionSelected,$option == elias_contact_leave,"ShowDefaultVisual
+EndConversation",,,
 "#END [BLIND EYE] Act 3 - Post-Victory",,,,,,
 ,,,,,,
 # [BLIND EYE] Act 4a - August Internal Debrief,,,,,,
@@ -3579,7 +3584,8 @@ A pause - the first one that doesn't feel like calculated investigation of you.
 Mission split (this session): this row's own $global.XLII_nanoforgeQuestComplete = true is both OfficeReferralMission's own COMPLETED trigger and the queue condition for XLII_korrin_c_tour_nudge in korrin_topics.csv. ShapesOfOldMission itself no longer starts here - BeginMission ShapesOfOldMission moved to XLII_korrin_a_tour_nudge_in/_why (this session), so the mission is created by the player's own agreement in that conversation, not automatically at the forge handoff. Korrin proposes the plan there, not August here. ShapesOfOldMission covers the sector tour + Kori archive infiltration, ending at $global.XLII_koriInfiltrationComplete. See ENDING_ROADMAP.md step 3d."
 XLII_nanoforge_deliver_sp,XLII_NanoforgeDeliverSP,,AddStoryPoints 3,,,
 XLII_nanoforge_deliver_sp_ext,XLII_NanoforgeDeliverSP,$global.extendedMode,AddStoryPoints 1,,,"Extended Mode halves story point gain (ext_storyPointsPerLevel), so this gift is halved too, rounded down. Wins FireBest over the default row on condition count."
-XLII_nanoforge_deliver_close,DialogOptionSelected,"$option == nanoforge_deliver_close","EndConversation",,,
+XLII_nanoforge_deliver_close,DialogOptionSelected,$option == nanoforge_deliver_close,"ShowDefaultVisual
+EndConversation",,,
 "#END [CHAIN OF CUSTODY] Monroe Vetting",,,,,,
 ,,,,,,
 # [CHAIN OF CUSTODY] August Forge Talk,,,,,,
