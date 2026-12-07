@@ -241,21 +241,18 @@ public class XLII_AdmiralStore extends BaseCommandPlugin {
      * Extended Mode factor for a store ship, applied to both its credit and standing cost. The
      * store charges bare hull value, so the core's market price multiplier never reaches it and
      * it has to be applied here, as vanilla does for its own dialog-sold ships (SurplusShipHull).
+     * Wings have no counterpart: the core's FighterWingSpec.getBaseValue() already includes
+     * ext_fighterPriceMult, so scaling them here as well charged 25x instead of 5x.
      */
     static float getExtShipMult(ShipAPI.HullSize size) {
         if (!Misc.isExtended()) return 1f;
         return Global.getSettings().optFloatFromArray("ext_shipBuyPriceMult", size.ordinal() - 2, 1f);
     }
 
-    /** Wing counterpart of {@link #getExtShipMult}; credits only, standing cost is unchanged. */
-    static float getExtWingMult() {
-        return Misc.isExtended() ? Global.getSettings().getFloat("ext_fighterPriceMult") : 1f;
-    }
-
     private int calculateCredits(String id) {
         try {
             FighterWingSpecAPI spec = Global.getSettings().getFighterWingSpec(id);
-            if (spec != null) return (int) (spec.getBaseValue() * WING_BUNDLE_SIZE * getExtWingMult());
+            if (spec != null) return (int) spec.getBaseValue() * WING_BUNDLE_SIZE;
         } catch (Exception ignored) {}
 
         try {

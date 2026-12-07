@@ -86,11 +86,10 @@ public class XLII_BuyShip extends BaseCommandPlugin {
         }
 
         // Extended Mode raises the price, not how fast August warms to the player, so his
-        // personal favor is still earned from the unscaled standing cost.
+        // personal favor is still earned from the unscaled standing cost. Wings are skipped:
+        // their base value is already scaled (see XLII_AdmiralStore#getExtShipMult).
         float baseRepCost = repCost;
-        if (isWing) {
-            cost = (int) (cost * XLII_AdmiralStore.getExtWingMult());
-        } else {
+        if (!isWing) {
             float extMult = XLII_AdmiralStore.getExtShipMult(tempMember.getHullSpec().getHullSize());
             cost = (int) (cost * extMult);
             repCost *= extMult;
