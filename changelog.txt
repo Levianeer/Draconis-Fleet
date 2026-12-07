@@ -15,10 +15,13 @@ NEW CONTENT:
 - NEW: AIO operative bar - 3-part archive fragment content, a Kori transcript/archive-dig line, and a full offer-negotiation menu (agree/threaten/leave/Q&A).
 - NEW: Ancker escort scene at the AIO bastion, with met/unmet variants and silent/role Q&A branches.
 - NEW: Bar content - an Athebyne joke, Itoron watch/join, a Kori chat, and a "gate rumor" hub linking Athebyne, Itoron, Kori, and Vorium.
-- NEW: Orbital Fortress - Draconis, a captured, repurposed Remnant Nexus now guarding Kori.
+- NEW: Orbital Fortress - Draconis, a captured, repurposed Remnant Nexus now guarding the Office.
 - NEW: Thuban (XLII) - FortySecond variant of the Thuban.
 - NEW: Pulao interceptor drone wing.
-- NEW: Weapons - IR Burst Laser, Falconet Charge Launcher and Piernacz Mass Driver.
+- NEW: Weapons:
+  - IR Burst Laser - Small PD
+  - Falconet Charge Launcher - Medium PD
+  - Piernacz Mass Driver - VERY Large station weapon.
 - NEW: Ship systems - Salvo Bank (banks main-battery damage into standby torpedo salvos) and Strike Jammer (Tianyi).
 - NEW: Skills - Signals Discipline and Echo Illusion (NPC-only, codex-unlockable).
 - NEW: Passive Missile Forge hullmod.
