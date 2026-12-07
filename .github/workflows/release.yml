@@ -11,6 +11,8 @@ on:
 
 jobs:
   build:
+    # main publishes the release; beta, run manually from the Actions tab, publishes a pre-release
+    if: github.ref_name == 'main' || github.ref_name == 'beta'
     # The type of runner that the job will run on
     runs-on: ubuntu-latest
 
@@ -25,25 +27,43 @@ jobs:
           MAJOR=$(grep -Po '"major":\s*\K[0-9]+' mod_info.json)
           MINOR=$(grep -Po '"minor":\s*\K[0-9]+' mod_info.json)
           PATCH=$(grep -Po '"patch":\s*\K[0-9]+' mod_info.json)
-          echo "VERSION=v${MAJOR}.${MINOR}.${PATCH}" >> $GITHUB_ENV
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            echo "RELEASE_TAG=v${MAJOR}.${MINOR}.${PATCH}" >> $GITHUB_ENV
+            echo "RELEASE_NAME=v${MAJOR}.${MINOR}.${PATCH}" >> $GITHUB_ENV
+          else
+            # One rolling pre-release: the fixed tag and zip name keep the forum's beta download link permanent
+            echo "RELEASE_TAG=beta-latest" >> $GITHUB_ENV
+            echo "RELEASE_NAME=Beta ${MAJOR}.${MINOR}.${PATCH} (${GITHUB_SHA::7})" >> $GITHUB_ENV
+          fi
 
-          # Extract latest version section from changelog
-          awk '/^Version / && NR > 1 {exit} {print}' changelog.md > release_notes.txt
+          # Extract latest version section from changelog, dropping the separator bars
+          awk '/^=+$/ { if (++n == 3) exit; if (n == 2) print ""; next } { sub(/^VERSION: /, ""); print }' changelog.txt > release_notes.txt
 
       - name: Create Mod Zipfile
         run: |
           cd ./.github/workflows/
           chmod +x ./runner.sh
           ./runner.sh
-          
+          # Name the pre-release zip so it can't be mistaken for a main release
+          if [ "$GITHUB_REF_NAME" != "main" ]; then
+            mv ./artifacts/Draconis-Fleet.zip ./artifacts/Draconis-Fleet-beta.zip
+          fi
+
+      # Updating a release leaves its tag where it was, so move it to the commit that was built
+      - name: Move Beta Tag
+        if: github.ref_name != 'main'
+        run: |
+          git tag -f "$RELEASE_TAG"
+          git push -f origin "$RELEASE_TAG"
+
       - name: Publish Release on GitHub
         uses: "ncipollo/release-action@v1.12.0"
         with:
           allowUpdates: true
-          name: ${{ env.VERSION }}
-          tag: ${{ env.VERSION }}
+          name: ${{ env.RELEASE_NAME }}
+          tag: ${{ env.RELEASE_TAG }}
           bodyFile: release_notes.txt
           draft: false
-          prerelease: false
+          prerelease: ${{ github.ref_name != 'main' }}
           token: ${{ secrets.GITHUB_TOKEN }}
           artifacts: ".github/workflows/artifacts/*"
