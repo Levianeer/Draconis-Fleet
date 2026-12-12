@@ -4,7 +4,7 @@
 	"spawnType":"BALLISTIC_AS_BEAM",
 	"collisionClass":"RAY",
 	"collisionClassByFighter":"RAY_FIGHTER",
-	"length":30.0,
+	"length":124.0,
 	"width":1.5,
 	"fadeTime":0.5,
 	"fringeColor":[255,200,70,225],
