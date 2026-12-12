@@ -361,7 +361,6 @@
 		"fightToTheLast":true, # order a full assault instead of retreating, in most cases
 		"simulatorData":{
 			"showInSimulator":true,
-			"standardAICores":true,
 			"includeCivShipsWithFaction":false,
 		},
 	},
