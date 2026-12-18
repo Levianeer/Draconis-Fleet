@@ -180,7 +180,7 @@ public class XLII_LaunchWasteNotInstallationFight extends BaseCommandPlugin {
         FleetParamsV3 params = new FleetParamsV3();
         params.factionId = Factions.INTELLIGENCE_OFFICE;
         params.fleetType = FleetTypes.PATROL_SMALL;
-        params.quality   = 7f;
+        params.quality   = 0.6f;
         params.combatPts = 200f;
         params.random    = new Random(mem.getLong(PICKET_SEED_KEY));
 

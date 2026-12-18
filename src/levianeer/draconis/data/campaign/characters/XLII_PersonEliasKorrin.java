@@ -94,9 +94,9 @@ public class XLII_PersonEliasKorrin {
         // He cannot be at his post and in the player's fleet at once. Ownership does not matter
         // while he is aboard; returnToStation() calls back in here and the branches below restore
         // him. This is also why every other caller routes through updatePlacement().
-        if (KorrinCompanion.isAboard()) {
-            CommDirectoryEntryAPI aboardEntry = ringPortMarket.getCommDirectory().getEntryForPerson(elias);
-            if (aboardEntry != null) aboardEntry.setHidden(true);
+        if (KorrinCompanion.isAboard() || KorrinCompanion.isGoneForever()) {
+            CommDirectoryEntryAPI entry = ringPortMarket.getCommDirectory().getEntryForPerson(elias);
+            if (entry != null) entry.setHidden(true);
             return;
         }
 

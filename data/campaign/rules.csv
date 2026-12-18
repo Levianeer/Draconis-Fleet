@@ -82,7 +82,7 @@ XLII_admiral_init_greeting,OpenCDE,"$isPerson
 $postId == factionLeader
 $tag:XLII_fleet_admiral_emil","AddText ""Establishing connection..."" buttonText
 FireBest admiralPickGreeting
-ShowDefaultVisual","You transmit the comms ID and wait for the system to establish a connection. However, the comms link establishes after a longer delay than typical military protocols demand. When the image resolves, it's deliberately degraded - encryption artifacts dance across a humanoid silhouette, facial features reduced to suggestions of shadow and light.","1:init:Continue","Changed this session: was bare ShowPersonVisual (always shows August's own portrait, since target.getActivePerson() resolves to him regardless of which branch fired) - switched to ShowDefaultVisual so the duty-officer screening (both branches of admiralPickGreeting) shows Kori's own market/planet image, not August's face, until he's actually the one speaking (XLII_admiral_init_commissionedTrader, which now calls ShowPersonVisual itself)."
+ShowDefaultVisual",You transmit the comms ID and wait for the system to establish a connection. The handshake takes longer than standard military routing should - bouncing twice through encrypted relays before a line finally opens.,1:init:Continue,"Changed this session: was bare ShowPersonVisual (always shows August's own portrait, since target.getActivePerson() resolves to him regardless of which branch fired) - switched to ShowDefaultVisual so the duty-officer screening (both branches of admiralPickGreeting) shows Kori's own market/planet image, not August's face, until he's actually the one speaking (XLII_admiral_init_commissionedTrader, which now calls ShowPersonVisual itself)."
 XLII_admiral_init_not_commissioned,admiralPickGreeting,,,"The link resolves to a duty channel, not a command one - a flat voice reciting something it has said more times than it wants counted. ""Fleet Admiral's office. State your business.""
 
 A pause while something is checked off-screen, unhurried. ""The Admiral isn't taking unscreened contacts. If you're serious about the Alliance, the diplomatic corps handles commissions through standard channels."" A beat. ""Until you have one, there's nothing here for you.""
@@ -95,7 +95,9 @@ XLII_admiral_init_commissionedTrader,DialogOptionSelected,"$option == XLII_admir
 $tag:XLII_fleet_admiral_emil
 !$global.XLII_admiralFirstContactDone","$global.XLII_admiralFirstContactDone = true
 ShowPersonVisual
-FireAll XLII_AdmiralMainMenu","""Commander $playerLastName."" The distorted visage tilts slightly, as if examining you through the compression grain. What might be satisfaction colors the modulated voice. ""We've been watching your work."" A beat. ""Impressed, I should say.""
+FireAll XLII_AdmiralMainMenu","When the image resolves, it's deliberately degraded - encryption artifacts dance across a humanoid silhouette, facial features reduced to suggestions of shadow and light.
+
+""Commander $playerLastName."" The distorted visage tilts slightly, as if examining you through the compression grain. What might be satisfaction colors the modulated voice. ""We've been watching your work."" A beat. ""Impressed, I should say.""
 
 He leans forward slightly, the motion causing the encryption to ripple and distort. ""The Draconis Defense Alliance rewards competence. More importantly, we recognize when someone possesses the tactical acumen we need for what's coming.""
 
@@ -136,7 +138,10 @@ $global.XLII_officeVettingComplete
 XLII_admiral_main_gatelog_pre_opt,XLII_AdmiralMainMenu,"$tag:XLII_fleet_admiral_emil
 $global.XLII_gateLogRead
 !$global.XLII_logConversationComplete
-XLII_CheckAdmiralRep 0.25",,,"1:XLII_gate_logs_discuss:The Fafnir Gate logs - we need to talk","Visible when gate logs have been read, conversation not yet complete, and August rep >= 25"
+XLII_CheckAdmiralRep 0.25
+!$global.XLII_mirrorAssaultHostileDeclared
+!$global.XLII_riftCollapsed
+!$global.XLII_ringPortTakenExternally",,,1:XLII_gate_logs_discuss:The Fafnir Gate logs - we need to talk,"Visible when gate logs have been read, conversation not yet complete, and August rep >= 25"
 XLII_admiral_return_main,DialogOptionSelected,"$option == return_to_main_menu
 $tag:XLII_fleet_admiral_emil","FireAll XLII_AdmiralMainMenu",,,"Handles return to main menu from nanoforge discussion and other sub-dialogs"
 "#END [EMIL STORE] Main Menu",,,,,,
@@ -145,11 +150,11 @@ $tag:XLII_fleet_admiral_emil","FireAll XLII_AdmiralMainMenu",,,"Handles return t
 XLII_admiral_special_access,DialogOptionSelected,"$option == ask_special
 $tag:XLII_fleet_admiral_emil
 !$global.XLII_admiralSpecialSeen","$global.XLII_admiralSpecialSeen = true
-FireAll XLII_AdmiralStoreMenu","""There is."" A measured pause. ""I'm authorized to offer you something off the books,"" he continues. ""The XLII's specialized vessels. Bleeding edge. Ships that aren't in any public registry, that most admirals don't even know exist."" His fingers tap something you can't see. ""Ships that could turn the tide when it matters most.""
+FireAll XLII_AdmiralStoreMenu","""There is."" A measured pause. ""I'm authorized to offer you something off the books,"" he continues. ""The Forty-Second's specialized vessels. Bleeding edge. Ships that aren't in any public registry, that most admirals don't even know exist."" His fingers tap something you can't see. ""Ships that could turn the tide when it matters most.""
 
 A calculated pause. The kind that precedes uncomfortable truths.
 
-""There's a nominal fee - twice their usual cost and an adjustment to your standing with us. Administrative necessity. Insurance that you understand the value of what we're offering."" The ghost of a smile in his voice. ""But the tactical advantage? The capability these hulls represent?"" Another pause, heavier this time. ""That's worth considerably more than any credit transfer, Commander.""",,
+""There's a nominal fee - standard procurement value, plus an adjustment to your standing with us. Administrative necessity. Insurance that you understand the value of what we're offering."" The ghost of a smile in his voice. ""But the tactical advantage? The capability these hulls represent?"" Another pause, heavier this time. ""That's worth considerably more than any credit transfer, Commander.""",,
 XLII_admiral_special_access_repeat,DialogOptionSelected,"$option == ask_special
 $tag:XLII_fleet_admiral_emil
 $global.XLII_admiralSpecialSeen","FireAll XLII_AdmiralStoreMenu","""The same as before, Commander. Terms haven't changed."" The manifest comes up on your display without further comment.
@@ -185,28 +190,6 @@ XLII_admiral_reopen_store,DialogOptionSelected,"$option == reopen_store
 $tag:XLII_fleet_admiral_emil","FireAll XLII_AdmiralStoreMenu",,,
 ,,,,,,
 # [EMIL STORE] Narrative,,,,,,
-XLII_admiral_narrative_grumium,XLII_AdmiralNarrative,"$XLII_store_selected == XLII_grumium_wing",,"""I remember a raid on Athebyne's supply depots, some cycles ago. We were running low on everything - fuel, munitions, pilots. Lieutenant Reyes - solid flyer, came up through the reserves - took a squadron of Grumiums on what should've been a suicide run. Six wings, loaded heavy, against fortified emplacements and interceptor screens.""
-
-""Lumbered in like cargo haulers. Reyes lost half his wing before they even lined up the shot. But the ones that made it through? Dropped their payload right into the heart of the depot. Chain reactions lit up the night side of the planet. We got the resupply we needed to hold the line another month.""
-
-""Reyes brought three back. Got a commendation posthumously - caught a missile on the egress. The Grumium's no hero's ride. Slow, ugly work. But if it kills, it serves. And sometimes, that's all you need.""
-
-A brief pause as the transfer finalizes.
-
-""Commander.""","1:transaction_complete:Continue",
-XLII_admiral_narrative_grumium_alt,XLII_AdmiralNarrative,"$XLII_store_selected == XLII_grumium_alt_wing",,"""The other Grumium loadout. Command commissioned it after Reyes' run - someone decided the wing needed more bite before it ever reached the depot.
-
-Put it to the test at the Juwal minefield, clearing a lane for the main fleet. Ensign Okafor took four wings in low, skimming the belt. No fancy flying. Just enough firepower to crack the mine clusters before they could swarm the capitals behind her.
-
-Lost one wing to a proximity detonation. The other three punched the lane open in under ten minutes - fleet went through without losing a hull.
-
-Okafor's still flying. Made lieutenant off that one. Doesn't talk about it much.
-
-Same slow, ugly airframe. Different teeth. Still does the job.""
-
-A brief pause as the transfer finalizes.
-
-""Commander.""","1:transaction_complete:Continue",
 XLII_admiral_narrative_alruba,XLII_AdmiralNarrative,"$XLII_store_selected == XLII_alruba_fortysecond",,"""Most people look at her now and see a relic - ill fit for modern combat. But I remember when she was all we had.
 
 Third week of the siege at Athebyne orbital. My flagship had taken a reactor hit, and I transferred my flag to the Resolute - an Alruba. We had six of them left in the picket line, facing down twice our number.
@@ -295,22 +278,20 @@ A brief pause as the transfer finalizes.
 
 ""Good hunting, Commander.""","1:transaction_complete:Continue","Fallback narrative for any store item without a specific story"
 XLII_admiral_narrative_denied_credits,XLII_AdmiralNarrative,"$XLII_store_purchase_failed == true
-$XLII_store_purchase_fail_reason == credits",,"""We already price these hulls below their worth."" A beat. ""There's no further margin to extend. Return when your accounts allow it, Commander.""","1:reopen_store:Browse more vessels
-2:dismiss:End transmission","Fires instead of the purchase narrative when XLII_BuyShip denies for insufficient credits. 2 conditions beats the 1-condition ship narratives via FireBest."
+$XLII_store_purchase_fail_reason == credits",,"""These hulls are priced at cost."" A beat. ""There's no further margin to extend. Return when your accounts allow it, Commander.""","1:reopen_store:Browse more vessels
+2:dismiss:End transmission",Fires instead of the purchase narrative when XLII_BuyShip denies for insufficient credits. 2 conditions beats the 1-condition ship narratives via FireBest.
 XLII_admiral_narrative_denied_rep,XLII_AdmiralNarrative,"$XLII_store_purchase_failed == true
 $XLII_store_purchase_fail_reason == rep",,"""Your standing with the Alliance doesn't cover an authorization of this size."" A pause. ""Close the gap, then we'll speak again.""","1:reopen_store:Browse more vessels
 2:dismiss:End transmission","Fires instead of the purchase narrative when XLII_BuyShip denies for reputation floor. 2 conditions beats the 1-condition ship narratives via FireBest."
 XLII_admiral_narrative_trust_scene1,XLII_AdmiralNarrative,"$global.XLII_blindEyeComplete
 !$global.XLII_augustTrustScene1Done
-!$XLII_store_purchase_failed","$global.XLII_augustTrustScene1Done = true","August doesn't route this one through requisitions. He says so without looking up from the manifest he's annotating.
+!$XLII_store_purchase_failed",$global.XLII_augustTrustScene1Done = true,"August doesn't route this one through requisitions. He says so without looking up from the slate off-camera.
 
-""This comes from me directly. Not the ledger."" His eyes find yours for exactly as long as it takes to finish the sentence, then move past you, to the far wall. ""Something I'd rather not put in front of people who write things down. That's all you need to carry on this one.""
-
-He stands through the entire exchange - the posture of a man who still controls the conversation.
+""This comes from me directly. Not the ledger."" His silhouette holds still for exactly as long as it takes to finish the sentence. ""Something I'd rather not put in front of people who write things down. That's all you need to carry on this one.""
 
 A brief pause as the transfer finalizes.
 
-""Dismissed."" He's already back on the manifest before the word finishes leaving his mouth.","1:transaction_complete:Continue","Post-Ring-Port trust-arc scene 1 of 2 - see work/outline/main-story-endings.md's ""0b"". One-shot override of the normal purchase narrative on the first purchase after blindEyeComplete: 3 conditions beats every hull-specific row's 1 condition via FireBest, and is mutually exclusive with the 2-condition denial rows (those require store_purchase_failed == true; this requires it not be). Reuses the shared transaction_complete close, same as every other narrative row here - no new engineering, matches this section's own single-monologue-then-Continue convention rather than adding branching that nothing else in this section does."
+""Dismissed."" The figure is already turning back to its work before the word finishes leaving his mouth.",1:transaction_complete:Continue,"Post-Ring-Port trust-arc scene 1 of 2 - see work/outline/main-story-endings.md's ""0b"". One-shot override of the normal purchase narrative on the first purchase after blindEyeComplete: 3 conditions beats every hull-specific row's 1 condition via FireBest, and is mutually exclusive with the 2-condition denial rows (those require store_purchase_failed == true; this requires it not be). Reuses the shared transaction_complete close, same as every other narrative row here - no new engineering, matches this section's own single-monologue-then-Continue convention rather than adding branching that nothing else in this section does."
 XLII_admiral_accept,DialogOptionSelected,"$option == transaction_complete",,"The figure inclines his head slightly. ""Officers like you are why we'll survive what's coming. Safe travels, Commander.""","1:reopen_store:Browse more vessels
 2:dismiss:End transmission",
 XLII_admiral_decline,DialogOptionSelected,"$option == decline",,"""The offer stands. When you're ready, whenever that may be, the authorization remains active in your file."" A beat. ""However, we don't make these offers lightly, Commander""
@@ -390,7 +371,7 @@ FireAll XLII_aioBarOfferMenu","""Cores draw eyes. Hegemony compliance patrols. L
 He meets your eyes for the first time.
 
 ""I won't be elaborating on the Rift side of that equation.""",,
-XLII_aio_bar_threaten_sel,XLII_aioBar_threaten,,"$global.aioThreatMade = true","He sets his glass down.
+XLII_aio_bar_threaten_sel,XLII_aioBar_threaten,,$global.aioThreatMade = true,"He sets his glass down.
 
 ""Your file has a status. Right now it reads 'managed.' That's why we're speaking - why the 42nd is not blockading this backwater system.""
 
@@ -400,7 +381,7 @@ A pause. He turns his glass.
 
 He picks up his drink.
 
-""The offer expires when I stand up.""","1:offer:...Fine. Let's talk terms
+""The offer expires when I stand up.""","1:returnOffer:...Fine. Let's talk terms
 2:threatenEscalate:Is that a threat?
 3:leave:I'll take my chances",
 XLII_aio_bar_threaten_escalate_sel,XLII_aioBar_threatenEscalate,,,"""No.""
@@ -426,7 +407,8 @@ XLII_aio_bar_check_in_sel,XLII_aioBar_checkIn,,,"He gives you a brief look - not
 
 ""$aio_monthly credits monthly. Same terms.""","1:leave:Keep the arrangement running
 2:cancelConfirm:Terminate the arrangement",
-XLII_aio_bar_cancel_confirm_sel,XLII_aioBar_cancelConfirm,,"XLII_EndAIOPaymentDeal
+XLII_aio_bar_cancel_confirm_sel,XLII_aioBar_cancelConfirm,,"$aioAlreadyLeft = true 0
+XLII_EndAIOPaymentDeal
 XLII_ClearBarSnapshots","""Understood.""
 
 He doesn't stand immediately. Finishes his drink. Signals for the bill.
@@ -437,8 +419,9 @@ A pause.
 
 ""If you want this conversation again - come find me.""
 
-He leaves.","leave:Leave",
-XLII_aio_bar_leave_sel,XLII_aioBar_leave,,,"He watches you go. With the particular attention of someone making a note.",,
+He leaves.",leave:Leave,
+XLII_aio_bar_leave_sel,XLII_aioBar_leave,!$aioAlreadyLeft,,He watches you go. With the particular attention of someone making a note.,,
+XLII_aio_bar_leave_silent,XLII_aioBar_leave,$aioAlreadyLeft,,,,Silent close when Ancker already walked out in XLII_aio_bar_cancel_confirm_sel.
 "#END [COLONY CRISIS] Payment Deal",,,,,,
 "#END [COLONY CRISIS] System",,,,,,
 ,,,,,,
@@ -563,6 +546,7 @@ XLII_kori_arrival_check_bypass,MarketPostDock,"XLII_IsAtKori
 $global.fafnirTTQuestActive
 !$global.fafnirAccessGranted","$global.fafnirAccessGranted = true
 $global.fafnirEntryPath = tt_courier
+unset $global.fafnirTTQuestActive
 FireBest XLII_KoriArrivalScene",,,"Backfill case: player reached Kori while still holding unredeemed TT credentials (bypassed the JP exchange, e.g. a transverse jump). Mirrors the pre-port XLII_CampaignPlugin.backfillAccessIfNeeded(). Does not cover access already granted via a *different* path while fafnirTTQuestActive is still stale-true - that requires pursuing two entry paths without redeeming either, and isn't handled by either row here."
 XLII_kori_arrival_scene,XLII_KoriArrivalScene,,,"A man is waiting at the docking office threshold when you arrive. He hasn't moved by the time you cross the bay, and he doesn't start now. No rank markings. No reason to be waiting here that isn't you.
 
@@ -572,12 +556,12 @@ He doesn't introduce himself. His eyes go from your vessel's registration tag to
 
 He gives a short nod and turns, already walking - as though the conversation had ended before it started.","1:kori_arrival_proceed:Proceed to dock
 2:kori_arrival_leave:Leave","TT Courier path: AIO operative acknowledges the transit-log delivery before the market interaction proceeds. Ported from XLII_FafnirKoriArrivalDialogPlugin.java (deleted) - see .claude/systems/fafnir-access.md."
-XLII_kori_arrival_proceed_sel,DialogOptionSelected,"$option == kori_arrival_proceed","$global.fafnirKoriArrivalDone = true
-XLII_BeginFafnirMission complete
+XLII_kori_arrival_proceed_sel,DialogOptionSelected,$option == kori_arrival_proceed,"$global.fafnirKoriArrivalDone = true
+XLII_BeginFafnirMission complete tt_courier
 $menuState = main 0
 FireAll PopulateOptions",,,"Completes FafnirAccessMissionIntel and pays the reward unconditionally, matching the pre-port Java version (the operative has acknowledged regardless of whether the player actually docks). Returns to the normal market menu in place - no dismiss/reopen needed, since this scene runs inside the market's own MarketPostDock interaction rather than replacing it via pickInteractionDialogPlugin."
-XLII_kori_arrival_leave_sel,DialogOptionSelected,"$option == kori_arrival_leave","$global.fafnirKoriArrivalDone = true
-XLII_BeginFafnirMission complete
+XLII_kori_arrival_leave_sel,DialogOptionSelected,$option == kori_arrival_leave,"$global.fafnirKoriArrivalDone = true
+XLII_BeginFafnirMission complete tt_courier
 DismissDialog",,,"Mission still completes even on Leave, matching the pre-port Java version. DismissDialog closes the interaction outright (no market this visit) - matches dialog.dismiss() in the old Java 'Leave' branch exactly."
 "#END [FAFNIR ACCESS] Kori Arrival",,,,,,
 ,,,,,,
@@ -590,6 +574,7 @@ XLII_rp_delivery_check_bypass,MarketPostDock,"XLII_IsAtRingPort
 $global.fafnirRingPortQuestActive
 !$global.fafnirAccessGranted score:100","$global.fafnirAccessGranted = true
 $global.fafnirEntryPath = ring_port
+unset $global.fafnirRingPortQuestActive
 FireBest XLII_RPDeliveryScene",,,"Backfill case: player reached Ring-Port while still holding unredeemed RP credentials (bypassed the JP exchange, e.g. a transverse jump). Mirrors the pre-port XLII_CampaignPlugin.backfillAccessIfNeeded(). score:100 for the same priority reason as the row above. Does not cover access already granted via a *different* path while fafnirRingPortQuestActive is still stale-true, matching the equivalent accepted gap in the Kori Arrival port."
 XLII_rp_delivery_scene,XLII_RPDeliveryScene,,,"He scans your transponder without preamble and checks something off on his slate.
 
@@ -599,8 +584,8 @@ He marks it in the system. No receipt. No signature. Just a note in whatever led
 
 He goes back to the manifests. You're done here.","1:rp_delivery_deliver:Complete the delivery and dock
 2:rp_delivery_leave:Leave","Ring-Port Contractor path: dock contact confirms receipt of the weapons shipment. Ported from XLII_FafnirRingPortDeliveryDialogPlugin.java (deleted) - see .claude/systems/fafnir-access.md."
-XLII_rp_delivery_deliver_sel,DialogOptionSelected,"$option == rp_delivery_deliver","$global.fafnirRingPortDeliveryDone = true
-XLII_BeginFafnirMission complete
+XLII_rp_delivery_deliver_sel,DialogOptionSelected,$option == rp_delivery_deliver,"$global.fafnirRingPortDeliveryDone = true
+XLII_BeginFafnirMission complete ring_port
 $menuState = main 0
 FireAll PopulateOptions",,,"Matches the pre-port Java version: only the deliver branch sets the flag and completes FafnirAccessMissionIntel. Returns to the normal market menu in place, same as XLII_kori_arrival_proceed_sel."
 XLII_rp_delivery_leave_sel,DialogOptionSelected,"$option == rp_delivery_leave","DismissDialog",,,"No flag change on Leave, matching the pre-port Java version exactly - the dialog fires again on the next dock attempt. DismissDialog closes without opening the market this visit."
@@ -625,13 +610,13 @@ AddText ""A shattered adamantine ring hangs motionless in the void, its once-per
 AddText ""Twisted structural spars and blackened plating drift in a slow, silent orbit around the broken frame.""
 
 AddText ""What remains of the Gate is cold, dark, and utterly still. It was Domain work, once.""",,"100:defaultLeave:Leave",
-XLII_gateOpenLogsMenu,DialogOptionSelected,"$option == XLII_gateOpenLogsMenu",,"Closer inspection reveals a skeletal lattice of military emplacements: gun batteries fused into slag, sensor arrays crumpled like paper, armored hab-modules cracked open to vacuum.
+XLII_gateOpenLogsMenu,DialogOptionSelected,$option == XLII_gateOpenLogsMenu,,"Closer inspection reveals a skeletal lattice of military emplacements: gun batteries fused into slag, sensor arrays crumpled like paper, armored hab-modules cracked open to vacuum.
 
-Hazard stripes still clings stubbornly to the hull plating beneath layers of micrometeorite scarring and weapons burns.
+Hazard stripes still cling stubbornly to the hull plating beneath layers of micrometeorite scarring and weapons burns.
 
-Faint emergency strobes - long dead - mark the positions where XLII Fleet gun crews once waited, cycle after cycle, for an enemy that never came through.","1:XLII_gateOpenLogs:Send a team to assess the installation
+Faint emergency strobes - long dead - mark the positions where Forty-Second Fleet gun crews once waited, cycle after cycle, for an enemy that never came through.","1:XLII_gateOpenLogs:Send a team to assess the installation
 100:defaultLeave:Leave",
-XLII_gateOpenLogs,DialogOptionSelected,"$option == XLII_gateOpenLogs",,"Your salvage teams force the frost-sealed airlock of the primary command module. Flashlights sweep across derelict consoles and drifting slats.
+XLII_gateOpenLogs,DialogOptionSelected,$option == XLII_gateOpenLogs,,"Your salvage teams force the frost-sealed airlock of the primary command module. Flashlights sweep across derelict consoles and drifting slats.
 
 Your Ops Chief breaks the silence ""$PlayerSirOrMadam, archives are intact. Something to do with the '42nd Signal Corps' relays, seems untouched since the ring cracked.""
 
@@ -642,7 +627,7 @@ A brief moment as they interface with the databank.
 ""There are more fragments here. Relocation orders to Kori, personnel lists. Permission to extract the full cache?""
 
 Your officers wait for your orders, the soft whine of data recovery filling the bridge.","1:XLII_gateLog1:Continue
-100:XLII_gateLeaveOpt:Leave",
+100:defaultLeave:Leave",
 XLII_gateLog1,DialogOptionSelected,"$option == XLII_gateLog1","AddTextSmall ""Log Fragment 1 - XLII Signal Corps Standing Order 224-19"" highlight","""Cycle 47 pre-Alliance. Auth: Capt. Emil August, forwarded through Corps Command.""
 
 ""'All Signal Corps detachments are hereby detached from line-of-battle duties and assigned to permanent perimeter security and monitoring of Fafnir Gate structure. Primary objective: detect and report any unauthorized hyperspace transit attempt. Secondary objective: prevent physical access by non-cleared personnel.
@@ -672,7 +657,10 @@ New primary objective: secure, stabilize, and establish interface protocols with
 All previous Gate monitoring logs are to be archived under maximum encryption and physically transferred to Kori vault. No further active interrogation of the Gate permitted. Demolition charges remain on standby per prior order.
 
 Personal addendum, August: ""The answers are under Kori. That is where the war will be decided now.""'","4:XLII_gateLog4:Continue",
-XLII_gateLog4,DialogOptionSelected,"$option == XLII_gateLog4","AddTextSmall ""Log Fragment 4 - Internal Transition Memorandum"" highlight
+XLII_gateLog4,DialogOptionSelected,"$option == XLII_gateLog4
+!$global.XLII_mirrorAssaultHostileDeclared
+!$global.XLII_riftCollapsed
+!$global.XLII_ringPortTakenExternally","AddTextSmall ""Log Fragment 4 - Internal Transition Memorandum"" highlight
 AddStoryPoints 1
 BeginMission BlindEyeQuestMission
 $global.XLII_gateLogRead = true","""Cycle 52 pre-Alliance. Auth: precursor cell, later designated Alliance Intelligence Office.""
@@ -691,7 +679,26 @@ They tap the console once more, locking the slate.
 
 A beat of silence on the bridge.
 
-""Orders, Captain?""","100:defaultLeave:Leave",
+""Orders, Captain?""",100:defaultLeave:Leave,
+XLII_gateLog4_locked,DialogOptionSelected,$option == XLII_gateLog4,"AddTextSmall ""Log Fragment 4 - Internal Transition Memorandum"" highlight
+AddStoryPoints 1
+$global.XLII_gateLogRead = true","""Cycle 52 pre-Alliance. Auth: precursor cell, later designated Alliance Intelligence Office.""
+
+""'Signal Corps detachment Gatewatch formally stood down. Surviving personnel and technical assets folded into new standing formation: Alliance Intelligence Section (provisional) under Rear Admiral S. Surher's oversight.
+
+Mission parameters redefined: - Acquisition, integration, and operational employment of [LONGSIGHT]-derived computational systems. - Evaluation and controlled implementation of AI-core augmentation protocols previously prohibited under Sector norms. - Protection of all related programs from external compromise (Hegemony, Persean League, Tri-Tachyon, Luddic elements). - Elimination or reorientation of personnel who represent unacceptable risk to operational security.
+
+From this cycle forward, the Section answers only to unified command authority. Taboos are suspended for the duration of the emergency - which is now declared permanent.
+
+Final line, unsigned but cipher-matched to August: ""You are no longer watchers. You are keepers. And you shall keep what must never be loosed upon the Sector... or what must be loosed only by our hand.""'
+
+They tap the console once more, locking the slate.
+
+""Whatever [LONGSIGHT] actually is... it didn't come through the Gate. It was already here. And it's been talking to them.""
+
+A beat of silence on the bridge.
+
+""Orders, Captain?""",100:defaultLeave:Leave,"Fallback when Blind Eye is locked out by Stellar Mirror hostility, Rift collapse, or external Ring-Port capture."
 "#END [FAFNIR LORE] Gate Interactions",,,,,,
 ,,,,,,
 # [FAFNIR LORE] Stellar Arrays,,,,,,
@@ -833,17 +840,23 @@ The Rift is not weather. The Rift is exhaust - and the machinery that makes it h
 Which leaves one question, and your Ops Chief has the good sense not to ask it. What becomes of the wall, if the machinery ever stops.",,"Sets $global.XLII_mirrorSurveyComplete - dormant hook for later AIO/Iron Moth dialogue referencing the player having worked this out."
 XLII_mirror_destroy_alpha_opt,XLII_MirrorSurveyOptions,"$id == fafnir_mirror1
 !$global.XLII_mirrorAlphaDestroyed
-$global.XLII_stellarMirrorQuestActive",,,"3:XLII_mirrorAlphaDestroyOpt:Move to destroy this array","New row on the same XLII_MirrorSurveyOptions trigger rather than editing XLII_mirror_opts_alpha.
+$global.XLII_stellarMirrorQuestActive
+!$global.XLII_burnTheMachineComplete
+!$global.XLII_riftCollapsed",,,3:XLII_mirrorAlphaDestroyOpt:Move to destroy this array,"New row on the same XLII_MirrorSurveyOptions trigger rather than editing XLII_mirror_opts_alpha.
 
 $global.XLII_stellarMirrorQuestActive is Faller's Stellar Mirror quest (# [STELLAR MIRROR] Quest) and is now the SOLE prerequisite. The old $global.XLII_mirrorAlphaSurveyed condition was removed when the survey option itself became quest-disabled (see XLII_mirror_opts_alpha): keeping both would have stranded this option behind a prerequisite the player can no longer satisfy, hard-locking the quest for anyone who accepted it before surveying all three arrays - which is the common path, since Faller's offer does not care about survey progress. Do not re-add a survey condition here without also re-enabling the survey option.
 
 The gate is a knowledge gate, not just a permission one: the arrays cannot be destroyed by hulls at all, so without Faller's briefing (XLII_faller_bar_accept_sel) the player would take this option with no way to know marines are the actual prerequisite and that killing the guard starts a clock. If this option is ever reachable by another route, that route has to carry the same briefing."
 XLII_mirror_destroy_bravo_opt,XLII_MirrorSurveyOptions,"$id == fafnir_mirror2
 !$global.XLII_mirrorBravoDestroyed
-$global.XLII_stellarMirrorQuestActive",,,"3:XLII_mirrorBravoDestroyOpt:Move to destroy this array",
+$global.XLII_stellarMirrorQuestActive
+!$global.XLII_burnTheMachineComplete
+!$global.XLII_riftCollapsed",,,3:XLII_mirrorBravoDestroyOpt:Move to destroy this array,
 XLII_mirror_destroy_charlie_opt,XLII_MirrorSurveyOptions,"$id == fafnir_mirror3
 !$global.XLII_mirrorCharlieDestroyed
-$global.XLII_stellarMirrorQuestActive",,,"3:XLII_mirrorCharlieDestroyOpt:Move to destroy this array",
+$global.XLII_stellarMirrorQuestActive
+!$global.XLII_burnTheMachineComplete
+!$global.XLII_riftCollapsed",,,3:XLII_mirrorCharlieDestroyOpt:Move to destroy this array,
 XLII_mirror_destroy_alpha_select,DialogOptionSelected,"$option == XLII_mirrorAlphaDestroyOpt",,"Your Ops Chief looks up from the slate.
 
 ""Captain...?""","1:XLII_mirrorAlphaDestroyConfirm:Open fire on the array
@@ -862,12 +875,12 @@ XLII_mirror_destroy_charlie_cancel,DialogOptionSelected,"$option == XLII_mirrorC
 XLII_mirror_destroy_alpha_confirm,DialogOptionSelected,"$option == XLII_mirrorAlphaDestroyConfirm","XLII_LaunchMirrorAssault alpha","""Weapons hot.""
 
 The array doesn't flee, doesn't signal, doesn't even stop turning. What rises off its dark side to meet you does not look like a defense Alliance doctrine ever fielded.",,"Script dismisses this dialog and swaps into the fleet fight - see XLII_MirrorAssault.launch()."
-XLII_mirror_destroy_bravo_confirm,DialogOptionSelected,"$option == XLII_mirrorBravoDestroyConfirm","XLII_LaunchMirrorAssault bravo","""Weapons hot.""
+XLII_mirror_destroy_bravo_confirm,DialogOptionSelected,$option == XLII_mirrorBravoDestroyConfirm,XLII_LaunchMirrorAssault bravo,"""Weapons hot.""
 
-Same silence from the array, same answer rising to meet you off its dark side.",,
-XLII_mirror_destroy_charlie_confirm,DialogOptionSelected,"$option == XLII_mirrorCharlieDestroyConfirm","XLII_LaunchMirrorAssault charlie","""Weapons hot.""
+The array does not turn or signal. What rises off its dark side to meet you wears no insignia Alliance doctrine ever published.",,
+XLII_mirror_destroy_charlie_confirm,DialogOptionSelected,$option == XLII_mirrorCharlieDestroyConfirm,XLII_LaunchMirrorAssault charlie,"""Weapons hot.""
 
-Whatever is coming off Charlie's dark side looks exactly like what came off the other two. It would be strange if it didn't.",,
+Charlie holds its alignment without a word. Off its dark side, the intercept formation rises into weapons range as if it had been waiting for the order.",,
 XLII_mirror_alpha_destroyed,XLII_mirror_single_destroyed,"$id == fafnir_mirror1",,"The charges go off down the collector root in sequence.
 
 Stellar Array Alpha folds along its own spine - slowly, and with no sound that reaches anyone aboard - and the dish goes dark for the first time since before the Collapse.
@@ -998,7 +1011,8 @@ XLII_mirror_raid_one,XLII_mirror_raid_finished2,"!$global.XLII_mirrorAllDestroye
 XLII_bar_itoron_start,DialogOptionSelected,"$option == marketVisitBar
 $market.id == itoron_market
 !$market.XLII_barVignetteSeen
-RollProbability 0.3 score:1","FireBest BarShuttleDownPrintDesc
+RollProbability 0.3 score:1
+$market.factionId == XLII_draconis","FireBest BarShuttleDownPrintDesc
 FireBest BarPrintDesc
 $option = XLII_bar_itoron_0 0
 FireBest DialogOptionSelected",,,"Gate rule. Standalone flavor, no rep gate. Fires once per market on a probability roll; XLII_bar_itoron_0 sets the seen flag."
@@ -1021,7 +1035,8 @@ XLII_bar_itoron_ignore,DialogOptionSelected,"$option == XLII_bar_itoron_ignore",
 XLII_bar_kori_start,DialogOptionSelected,"$option == marketVisitBar
 $market.id == kori_market
 !$market.XLII_barVignetteSeen
-RollProbability 0.3 score:1","FireBest BarShuttleDownPrintDesc
+RollProbability 0.3 score:1
+$market.factionId == XLII_draconis","FireBest BarShuttleDownPrintDesc
 FireBest BarPrintDesc
 $option = XLII_bar_kori_0 0
 FireBest DialogOptionSelected",,,"Gate rule. Standalone flavor, no rep gate. Fires once per market on a probability roll; XLII_bar_kori_0 sets the seen flag."
@@ -1032,6 +1047,13 @@ XLII_bar_kori_0,DialogOptionSelected,"$option == XLII_bar_kori_0","$market.XLII_
 She taps the ledger. Two names are chalked at the top, odds scrawled underneath in a hand that's had steadier days.","1:XLII_bar_kori_wager:Put a thousand credits on the ledger
 2:XLII_bar_kori_round:Buy the table a round instead
 3:XLII_bar_kori_leave:Leave the pool to them",
+XLII_bar_kori_0_broke,DialogOptionSelected,"$option == XLII_bar_kori_0
+$player.credits < 1000",$market.XLII_barVignetteSeen = true,"Kori's dockside bar keeps its heat turned up past what the rest of the station allows, a small mercy for crews just off an eighteen-hour shift in yard cold that gets into the joints and stays there. A knot of orbitalworks techs has claimed the corner table, ledger open, counting credits into two piles.
+
+""$playerName,"" one of them says without looking up. ""Good timing. We've got a pool running on which hull rolls off the floor first this week.""
+
+She taps the ledger. Two names are chalked at the top, odds scrawled underneath in a hand that's had steadier days.","2:XLII_bar_kori_round:Buy the table a round instead
+3:XLII_bar_kori_leave:Leave the pool to them","Hides the 1,000-credit wager when the player cannot cover it."
 XLII_bar_kori_wager_win,DialogOptionSelected,"$option == XLII_bar_kori_wager
 RollProbability 0.5 score:1","AddCredits 1000","Your chosen ship comes off the floor first, by about four hours. The tech who took your money pays out without much grace, sliding the credits across the table along with a look that says you got lucky, not good.","100:barHRE_goToNormalBar:Look around the bar",
 XLII_bar_kori_wager_lose,DialogOptionSelected,"$option == XLII_bar_kori_wager","AddCredits -1000","Your pick comes off the floor second, by about four hours. The tech who took your money doesn't gloat, exactly. She just doesn't have to.","100:barHRE_goToNormalBar:Look around the bar",
@@ -1043,7 +1065,8 @@ XLII_bar_kori_leave,DialogOptionSelected,"$option == XLII_bar_kori_leave",,"You 
 XLII_bar_athebyne_start,DialogOptionSelected,"$option == marketVisitBar
 $market.id == athebyne_market
 !$market.XLII_barVignetteSeen
-RollProbability 0.3 score:1","FireBest BarShuttleDownPrintDesc
+RollProbability 0.3 score:1
+$market.factionId == XLII_draconis","FireBest BarShuttleDownPrintDesc
 FireBest BarPrintDesc
 $option = XLII_bar_athebyne_0 0
 FireBest DialogOptionSelected",,,"Gate rule. Standalone flavor, no rep gate. Fires once per market on a probability roll; XLII_bar_athebyne_0 sets the seen flag."
@@ -1070,7 +1093,9 @@ XLII_bar_athebyne_stay_out,DialogOptionSelected,"$option == XLII_bar_athebyne_st
 XLII_bar_vorium_start,DialogOptionSelected,"$option == marketVisitBar
 $market.id == vorium_market
 !$market.XLII_barVignetteSeen
-RollProbability 0.3 score:1","FireBest BarShuttleDownPrintDesc
+RollProbability 0.3 score:1
+$market.factionId == XLII_draconis
+!$global.XLII_ringPortTaken","FireBest BarShuttleDownPrintDesc
 FireBest BarPrintDesc
 $option = XLII_bar_vorium_0 0
 FireBest DialogOptionSelected",,,"Gate rule. Standalone flavor, no rep gate. Fires once per market on a probability roll; XLII_bar_vorium_0 sets the seen flag."
@@ -1092,31 +1117,43 @@ XLII_bar_vorium_leave,DialogOptionSelected,"$option == XLII_bar_vorium_leave",,"
 XLII_bar_gaterumor_start_itoron,DialogOptionSelected,"$option == marketVisitBar
 $market.id == itoron_market
 !$global.XLII_gateLogRead
-!$global.XLII_barGateRumorSeen","FireBest BarShuttleDownPrintDesc
+!$global.XLII_barGateRumorSeen
+!$global.XLII_mirrorAssaultHostileDeclared
+!$global.XLII_riftCollapsed
+!$global.XLII_ringPortTakenExternally","FireBest BarShuttleDownPrintDesc
 FireBest BarPrintDesc
 $option = XLII_bar_gaterumor_0 0
-FireBest DialogOptionSelected",,,"Gate rule (Itoron). 100% chance once gated conditions match - fires at whichever Draconis market the player visits first; XLII_bar_gaterumor_0 sets the seen flag."
+FireBest DialogOptionSelected",,,Gate rule (Itoron). 100% chance once gated conditions match - fires at whichever Draconis market the player visits first; XLII_bar_gaterumor_0 sets the seen flag.
 XLII_bar_gaterumor_start_kori,DialogOptionSelected,"$option == marketVisitBar
 $market.id == kori_market
 !$global.XLII_gateLogRead
-!$global.XLII_barGateRumorSeen","FireBest BarShuttleDownPrintDesc
+!$global.XLII_barGateRumorSeen
+!$global.XLII_mirrorAssaultHostileDeclared
+!$global.XLII_riftCollapsed
+!$global.XLII_ringPortTakenExternally","FireBest BarShuttleDownPrintDesc
 FireBest BarPrintDesc
 $option = XLII_bar_gaterumor_0 0
-FireBest DialogOptionSelected",,,"Gate rule (Kori). See XLII_bar_gaterumor_start_itoron."
+FireBest DialogOptionSelected",,,Gate rule (Kori). See XLII_bar_gaterumor_start_itoron.
 XLII_bar_gaterumor_start_athebyne,DialogOptionSelected,"$option == marketVisitBar
 $market.id == athebyne_market
 !$global.XLII_gateLogRead
-!$global.XLII_barGateRumorSeen","FireBest BarShuttleDownPrintDesc
+!$global.XLII_barGateRumorSeen
+!$global.XLII_mirrorAssaultHostileDeclared
+!$global.XLII_riftCollapsed
+!$global.XLII_ringPortTakenExternally","FireBest BarShuttleDownPrintDesc
 FireBest BarPrintDesc
 $option = XLII_bar_gaterumor_0 0
-FireBest DialogOptionSelected",,,"Gate rule (Athebyne). See XLII_bar_gaterumor_start_itoron."
+FireBest DialogOptionSelected",,,Gate rule (Athebyne). See XLII_bar_gaterumor_start_itoron.
 XLII_bar_gaterumor_start_vorium,DialogOptionSelected,"$option == marketVisitBar
 $market.id == vorium_market
 !$global.XLII_gateLogRead
-!$global.XLII_barGateRumorSeen","FireBest BarShuttleDownPrintDesc
+!$global.XLII_barGateRumorSeen
+!$global.XLII_mirrorAssaultHostileDeclared
+!$global.XLII_riftCollapsed
+!$global.XLII_ringPortTakenExternally","FireBest BarShuttleDownPrintDesc
 FireBest BarPrintDesc
 $option = XLII_bar_gaterumor_0 0
-FireBest DialogOptionSelected",,,"Gate rule (Vorium). See XLII_bar_gaterumor_start_itoron."
+FireBest DialogOptionSelected",,,Gate rule (Vorium). See XLII_bar_gaterumor_start_itoron.
 XLII_bar_gaterumor_0,DialogOptionSelected,"$option == XLII_bar_gaterumor_0","$global.XLII_barGateRumorSeen = true
 SetOptionColor XLII_bar_gaterumor_listen highlight","Two off-duty officers have claimed the end of the bar, voices pitched low in the particular register of people who think they're being quiet. You catch it anyway.
 
@@ -1185,40 +1222,31 @@ XLII_Korrin menu",,,"Aboard, no commission. XLII_Korrin randomGreeting picks a r
 "#END [KORRIN] Companion Conversation",,,,,,
 ,,,,,,
 # [KORRIN] Dialogue Topics,,,,,,
-XLII_korrin_c_ringport_cost_survived,XLII_KorrinComment,"XLII_Korrin topicIs korrin_ringport_cost
-$global.XLII_michalSurvived","XLII_Korrin visual
-FireAll XLII_KorrinCRingportCostOptions","Elias has the Ring-Port intake manifest open on a slate when he raises it, and he does not put it down right away.
-
-""Two hundred and eleven names came through this morning. I know six of them personally."" He sets the slate flat on the console, screen still lit. ""I liked people there.""
-
-""Michal's on the list. Reassigned, not reinstated - the Office likes paperwork more than it likes mercy, but for once the paperwork went his way.""
-
-""I did that well. I'd do it again."" He looks up from the console for the first time since he started talking. ""I still haven't worked out what that makes either of us.""",,"Closes Blind Eye's own loop before the post-Ring-Port act's next stage begins - see work/outline/main-story-endings.md's ""0b"" for why this exists. Branches on $global.XLII_michalSurvived; see the _died variant for the other outcome. Fires off the watch column ($global.XLII_blindEyeComplete in korrin_topics.csv), not a market dock event, so it reaches an aboard Korrin correctly regardless of location."
 XLII_korrin_c_ringport_cost_died,XLII_KorrinComment,"XLII_Korrin topicIs korrin_ringport_cost
-!$global.XLII_michalSurvived","XLII_Korrin visual
+!$global.XLII_ringPortTakenExternally","XLII_Korrin visual
 FireAll XLII_KorrinCRingportCostOptions","Elias has the Ring-Port intake manifest open on a slate when he raises it, and he does not put it down right away.
 
 ""Two hundred and eleven names came through this morning. I know six of them personally."" He sets the slate flat on the console, screen still lit. ""I liked people there.""
 
-""Michal isn't on the list."" He closes the manifest without finishing reading it. ""I set the timing on that operation. I didn't set what happened at his desk. That part was you."" He says it plainly, not as an accusation - he is doing the same arithmetic he does with everything else. ""I've stopped deciding whether that's fair to point out.""
+""One of them - Michal, worked three doors down in records - isn't on the detainee list, and isn't on the casualty list either."" He closes the manifest without finishing reading it. ""I set the timing on that operation. I didn't set how hard it hit his wing. I've stopped deciding whether that's fair to point out.""
 
-""I did that well. I'd do it again."" He looks up from the console for the first time since he started talking. ""I still haven't worked out what that makes either of us.""",,"Companion to XLII_korrin_c_ringport_cost_survived - see that row's notes for the shared design context."
+""I did that well. I'd do it again."" He looks up from the console for the first time since he started talking. ""I still haven't worked out what that makes either of us.""",,Companion to XLII_korrin_c_ringport_cost_survived - see that row's notes for the shared design context.
 XLII_korrin_c_ringport_cost_opt_regret,XLII_KorrinCRingportCostOptions,,,,"10:korrin_ringport_cost_regret:Ask if he regrets it",
 XLII_korrin_c_ringport_cost_opt_worth,XLII_KorrinCRingportCostOptions,,,,"11:korrin_ringport_cost_worth:Say the cost was worth it",
 XLII_korrin_c_ringport_cost_opt_subject,XLII_KorrinCRingportCostOptions,,,,"12:korrin_ringport_cost_subject:Change the subject",
 XLII_korrin_c_ringport_cost_opt_later,XLII_KorrinCRingportCostOptions,,,,"100:korrin_defer:Not now",
-XLII_korrin_a_ringport_cost_regret,DialogOptionSelected,"$option == korrin_ringport_cost_regret","XLII_Korrin topicDone
+XLII_korrin_a_ringport_cost_regret,DialogOptionSelected,$option == korrin_ringport_cost_regret,"XLII_Korrin topicDone
 XLII_Korrin rep 0.03","""No."" He says it immediately, then seems to hear how fast that was. ""That's not a dodge. I've checked. It's just not the question that's still open for me.""
 
-""Ring-Port doesn't need me anymore, if that's what you're really asking. August has people for the paperwork."" A thin smile, there and gone. ""I'm told that's a compliment."" Then he's done with it: ""He'll want more from you soon, by the way. He always does, once he's decided someone's worth the asking.""","1:korrin_done:Leave it there",
-XLII_korrin_a_ringport_cost_worth,DialogOptionSelected,"$option == korrin_ringport_cost_worth","XLII_Korrin topicDone
+""Ring-Port's already under new administration, anyway."" A thin smile, there and gone. ""And August will want more from you soon, by the way. He always does, once he's decided someone's worth the asking.""",1:korrin_done:Leave it there,
+XLII_korrin_a_ringport_cost_worth,DialogOptionSelected,$option == korrin_ringport_cost_worth,"XLII_Korrin topicDone
 XLII_Korrin rep 0.05","""Maybe."" He picks the slate back up, mostly so his hands have somewhere to be. ""Ask me again once Ring-Port's had a winter under new management. I'll have a better answer.""
 
-""It runs fine without me these days, anyway. August has people for the paperwork now."" He lets that sit a beat longer than it needs to. ""I'm told that's a compliment."" Then he moves past it: ""He'll want more from you soon. He always does, once he's decided someone's worth the asking.""","1:korrin_done:Leave it there",
-XLII_korrin_a_ringport_cost_subject,DialogOptionSelected,"$option == korrin_ringport_cost_subject","XLII_Korrin topicDone
+He sets it down again and moves past it: ""August will want more from you soon, by the way. He always does, once he's decided someone's worth the asking.""",1:korrin_done:Leave it there,
+XLII_korrin_a_ringport_cost_subject,DialogOptionSelected,$option == korrin_ringport_cost_subject,"XLII_Korrin topicDone
 XLII_Korrin rep 0.02","""Fair enough."" He sets the slate aside without protest.
 
-""For what it's worth, Ring-Port doesn't need me anymore. August has people for the paperwork."" A dry look. ""I'm told that's a compliment."" Then, moving on: ""He'll want more from you soon. He always does, once he's decided someone's worth the asking.""","1:korrin_done:Leave it there",
+""August will want more from you soon, by the way. He always does, once he's decided someone's worth the asking.""",1:korrin_done:Leave it there,
 XLII_korrin_c_bastion_disbelief,XLII_KorrinComment,"XLII_Korrin topicIs korrin_bastion_disbelief","XLII_Korrin visual
 FireAll XLII_KorrinCBastionOptions","Korrin doesn't wait for you to bring it up.
 
@@ -1289,9 +1317,9 @@ He turns the slate around so you can see it, then seems to think better of it an
 XLII_korrin_c_der_opt_coincidence,XLII_KorrinCDerelictOptions,,,,"10:korrin_der_coincidence:Domain tooling was standardized",
 XLII_korrin_c_der_opt_nofile,XLII_KorrinCDerelictOptions,,,,"11:korrin_der_nofile:Then do not write it down",
 XLII_korrin_c_der_opt_later,XLII_KorrinCDerelictOptions,,,,"100:korrin_defer:Not now",
-XLII_korrin_a_der_coincidence,DialogOptionSelected,"$option == korrin_der_coincidence","XLII_Korrin topicDone","""Standardized across the Domain, yes. But...""
+XLII_korrin_a_der_coincidence,DialogOptionSelected,$option == korrin_der_coincidence,XLII_Korrin topicDone,"""Standardized across the Domain, yes. But...""
 
-He does not sound argumentative about it moreso like a man checking his work.
+He does not sound argumentative about it - more like a man checking his work.
 
 ""Eleven thousand manifests in the Kori archive. I have read most of them.""
 
@@ -1299,9 +1327,9 @@ He takes a breath and continues.
 
 ""With all due respect, we are one of the only polities that can make anything not burdened by Domain-era encryption. But the question is how, and why does it match so closely with Domain spec...?""
 
-He does not answer his own questions, he just sits with them a moment.
+He does not answer his own questions; he just sits with them a moment.
 
-""You may well be right. I would like you to be.""","1:korrin_done:Leave it there","No reputation - a fair answer he has already considered himself."
+""You may well be right. I would like you to be.""",1:korrin_done:Leave it there,No reputation - a fair answer he has already considered himself.
 XLII_korrin_a_der_nofile,DialogOptionSelected,"$option == korrin_der_nofile","XLII_Korrin topicDone
 XLII_Korrin rep 0.03","""No. I had already decided that, which is the part that concerns me.""
 
@@ -1331,8 +1359,8 @@ He writes it down, and seems more pleased with it than the sentence obviously ju
 ""Twenty minutes and a filter mask, at a guess. Sounds a lot like somewhere back home...""
 
 ""I had assumed the answer would be no. It is pleasant to be wrong about something before lunch.""","1:korrin_done:Leave it there",
-XLII_korrin_a_chico_sealed,DialogOptionSelected,"$option == korrin_heg_chico_sealed","XLII_Korrin topicDone
-XLII_Korrin rep 0.04","""Sealed end to end. So the sky is rare commodity.""
+XLII_korrin_a_chico_sealed,DialogOptionSelected,$option == korrin_heg_chico_sealed,"XLII_Korrin topicDone
+XLII_Korrin rep 0.04","""Sealed end to end. So the sky is a rare commodity.""
 
 He turns that over for a moment.
 
@@ -1340,7 +1368,7 @@ He turns that over for a moment.
 
 He puts the slate away.
 
-""I would like to know what two hundred cycles of that does to a population. I expect the honest answer is that nobody has asked.""","1:korrin_done:Leave it there","Both answers are honest and neither is a trap - what he wants is a fact he could not have got from a document."
+""I would like to know what two hundred cycles of that does to a population. I expect the honest answer is that nobody has asked.""",1:korrin_done:Leave it there,Both answers are honest and neither is a trap - what he wants is a fact he could not have got from a document.
 XLII_korrin_c_jangala,XLII_KorrinComment,"XLII_Korrin topicIs korrin_market_jangala","XLII_Korrin visual
 FireAll XLII_KorrinCJangalaOptions","""Commander. I have spent the layover reading Jangala's export schedule, which I accept is not what an observation deck is for.""
 
@@ -1396,14 +1424,14 @@ He stops on an entry.
 XLII_korrin_c_rag_opt_sack,XLII_KorrinCRagnarOptions,,,,"10:korrin_heg_rag_sack:It's where they put the officers they can't sack",
 XLII_korrin_c_rag_opt_august,XLII_KorrinCRagnarOptions,,,,"11:korrin_heg_rag_august:You have someone in mind",
 XLII_korrin_c_rag_opt_later,XLII_KorrinCRagnarOptions,,,,"100:korrin_defer:Not now",
-XLII_korrin_a_rag_sack,DialogOptionSelected,"$option == korrin_heg_rag_sack","XLII_Korrin topicDone
-XLII_Korrin rep 0.03","""That's what I said, the dockmaster corrected me.""
+XLII_korrin_a_rag_sack,DialogOptionSelected,$option == korrin_heg_rag_sack,"XLII_Korrin topicDone
+XLII_Korrin rep 0.03","""That's what I said. The dockmaster corrected me.""
 
 ""He said it is where they put the officers they do not have to sack. He thought the distinction was obvious, and I have been chewing on it since.""
 
 He writes it down.
 
-""An institution with somewhere to put its old men never has to decide anything about them. That is either mercy or a filing system. I would want to see the pension schedule before I said which.""","1:korrin_done:Leave it there",
+""An institution with somewhere to put its old men never has to decide anything about them. That is either mercy or a filing system. I would want to see the pension schedule before I said which.""",1:korrin_done:Leave it there,
 XLII_korrin_a_rag_august,DialogOptionSelected,"$option == korrin_heg_rag_august","XLII_Korrin topicDone
 XLII_Korrin rep 0.06","""Yes.""
 
@@ -1659,16 +1687,16 @@ He turns it over, and does not look pleased with where it comes to rest.
 ""Which is honest, at least, and honest is a good deal more than I expected. Ours is not written down anywhere and it is enforced by military might. I had always assumed that was the primitive version of this.""
 
 ""An unwritten obligation cannot be reduced by a committee. That may be the only advantage the Alliance has ever held. It also does not outlive him.""","1:korrin_done:Leave it there",
-XLII_korrin_a_mai_fleet,DialogOptionSelected,"$option == korrin_pl_mai_fleet","XLII_Korrin topicDone
+XLII_korrin_a_mai_fleet,DialogOptionSelected,$option == korrin_pl_mai_fleet,"XLII_Korrin topicDone
 XLII_Korrin rep 0.03","""We would have. Inside the week, and without asking Kori for the fuel.""
 
-He says plainly.
+He says it plainly.
 
 ""And the group that arrived would be the group that burned Athebyne, under officers who did that and were decorated for it.""
 
 He closes the traffic listing.
 
-""I would still rather they came. I have not worked out whether that is loyalty, or whether I have simply never had enough pride as an Athebynian.""","1:korrin_done:Leave it there","Holds four true things at once without asking to be absolved of any. Not a trap."
+""I would still rather they came. I have not worked out whether that is loyalty, or whether I have simply never had enough pride as an Athebynian.""",1:korrin_done:Leave it there,Holds four true things at once without asking to be absolved of any. Not a trap.
 XLII_korrin_c_kori,XLII_KorrinComment,"XLII_Korrin topicIs korrin_market_kori_market","XLII_Korrin visual
 FireAll XLII_KorrinCKoriOptions","He has found the personnel corridor without being told where it was, which should not surprise you.
 
@@ -1713,14 +1741,14 @@ He puts the manifest away properly this time.
 XLII_korrin_c_ath_opt_charges,XLII_KorrinCAthebyneOptions,,,,"10:korrin_ath_charges:Freshness would charge by the gram down here",
 XLII_korrin_c_ath_opt_nobody,XLII_KorrinCAthebyneOptions,,,,"11:korrin_ath_nobody:Complaining assumes there's a comparison to make",
 XLII_korrin_c_ath_opt_later,XLII_KorrinCAthebyneOptions,,,,"100:korrin_defer:Not now",
-XLII_korrin_a_ath_charges,DialogOptionSelected,"$option == korrin_ath_charges","XLII_Korrin topicDone
+XLII_korrin_a_ath_charges,DialogOptionSelected,$option == korrin_ath_charges,"XLII_Korrin topicDone
 XLII_Korrin rep 0.05","""Freshness charges by the gram.""
 
 He repeats, and almost laughs.
 
-""So they have found a way to make Itoron's rain expensive from two systems away. I admire the persistence, if nothing else about it.""
+""So they have found a way to make Itoron's rain expensive from across the orbit. I admire the persistence, if nothing else about it.""
 
-He makes a note, lighter than the last one.","1:korrin_done:Leave it there",
+He makes a note, lighter than the last one.",1:korrin_done:Leave it there,
 XLII_korrin_a_ath_nobody,DialogOptionSelected,"$option == korrin_ath_nobody","XLII_Korrin topicDone
 XLII_Korrin rep 0.05","He sits with that a moment. Not the tell - he heard it, and he is answering it properly.
 
@@ -1746,31 +1774,31 @@ XLII_Korrin rep 0.03","""Thank you.""
 He does not linger on it. He closes the report instead, cleanly, the way he closes anything he is finished with.
 
 ""I would rather do something with that than carry it.""","1:korrin_done:Leave it there",
-XLII_korrin_a_mt_not_you,DialogOptionSelected,"$option == korrin_mt_not_you","XLII_Korrin topicDone
+XLII_korrin_a_mt_not_you,DialogOptionSelected,$option == korrin_mt_not_you,"XLII_Korrin topicDone
 $global.XLII_korrin_michal_resolved = true
 XLII_Korrin rep 0.04","""No. It is on the men and women who held that station before I got there, and it is on whoever gave the order that made holding it necessary.""
 
 A beat.
 
-""It is a partly on me too... I suppose, I have room for all three.""
+""It is partly on me too... I suppose. I have room for all three.""
 
-He goes quiet.","1:korrin_done:Leave it there",
-XLII_korrin_c_michal_trace_clean,XLII_KorrinComment,"XLII_Korrin topicIs korrin_michal_trace","XLII_Korrin visual
+He goes quiet.",1:korrin_done:Leave it there,
+XLII_korrin_c_michal_trace_clean,XLII_KorrinComment,XLII_Korrin topicIs korrin_michal_trace,"XLII_Korrin visual
 FireAll XLII_KorrinCMichalCleanOptions","He has the trace report open, and has read it more than once.
 
-""Transfer order, dated eleven days before the assault. Michal was reassigned to a records post in Hegemony space before Ring-Port ever fell.""
+""Cargo-berth clearance and a private contract, dated eleven days before the assault. Michal signed on as a freight clerk out of Ring-Port and transferred into Hegemony space before the station ever fell.""
 
 ""He is alive, as far as any Alliance system can tell me. He is also a great deal of paperwork away from ever hearing that I looked.""",,"Michal trace resolution, default/clean variant."
 XLII_korrin_c_mt_opt_good,XLII_KorrinCMichalCleanOptions,,,,"10:korrin_mt_good:That's good news",
 XLII_korrin_c_mt_opt_not_relieved,XLII_KorrinCMichalCleanOptions,,,,"11:korrin_mt_not_relieved:You don't sound relieved",
 XLII_korrin_c_mt_opt_later_b,XLII_KorrinCMichalCleanOptions,,,,"100:korrin_defer:Not now",
-XLII_korrin_a_mt_good,DialogOptionSelected,"$option == korrin_mt_good","XLII_Korrin topicDone
+XLII_korrin_a_mt_good,DialogOptionSelected,$option == korrin_mt_good,"XLII_Korrin topicDone
 $global.XLII_korrin_michal_resolved = true
 XLII_Korrin rep 0.03","""It is.""
 
-He says plainly.
+He says it plainly.
 
-""I would still rather have bought him a drink about it than a transfer order.""","1:korrin_done:Leave it there",
+""I would still rather have bought him a drink about it than read his name off a berth manifest.""",1:korrin_done:Leave it there,
 XLII_korrin_a_mt_not_relieved,DialogOptionSelected,"$option == korrin_mt_not_relieved","XLII_Korrin topicDone
 $global.XLII_korrin_michal_resolved = true
 XLII_Korrin rep 0.05","""I am relieved. I would also like to shake his hand, but that is not somewhere I get to do that.""
@@ -1813,18 +1841,18 @@ He does not wait for an answer.
 ""Did she get what she came for?""",,
 XLII_korrin_c_ga_arc_opt_worked,XLII_KorrinCGaArchiveFollowup,,,,"10:korrin_ga_arc_worked:As far as I can tell, yes",
 XLII_korrin_c_ga_arc_opt_unclear,XLII_KorrinCGaArchiveFollowup,,,,"11:korrin_ga_arc_unclear:She hasn't told anyone. Not that I've heard",
-XLII_korrin_a_ga_arc_worked,DialogOptionSelected,"$option == korrin_ga_arc_worked","XLII_Korrin topicDone
+XLII_korrin_a_ga_arc_worked,DialogOptionSelected,$option == korrin_ga_arc_worked,"XLII_Korrin topicDone
 XLII_Korrin rep 0.05","""Then Sebestyen did his job, and that's the end of the accounting.""
 
 He says it plainly.
 
 A pause. The kind where you can watch him decide whether to finish the thought.
 
-""I've worked for people like that. They don't shortchange you and they don't thank you, because in their mind those are the same transaction. I used to think it was cruelty, it isn't - gratitude just costs something, and the ledger doesn't carry a line for it.""
+""I've worked for people like that. They don't shortchange you and they don't thank you, because in their mind those are the same transaction. I used to think it was cruelty. It isn't - gratitude just costs something, and the ledger doesn't carry a line for it.""
 
 He closes the slate.
 
-""Whether Sebestyen's worked that out yet, I couldn't tell you.""","1:korrin_ga_arc_close:Understood","Oblique Baird/August parallel per base-game-story-missions.md - never names August; the reader of his bible should recognize the arithmetic without it being stated."
+""Whether Sebestyen's worked that out yet, I couldn't tell you.""",1:korrin_ga_arc_close:Understood,Oblique Baird/August parallel per base-game-story-missions.md - never names August; the reader of his bible should recognize the arithmetic without it being stated.
 XLII_korrin_a_ga_arc_unclear,DialogOptionSelected,"$option == korrin_ga_arc_unclear","XLII_Korrin topicDone
 XLII_Korrin rep 0.03","""Then she's already decided it doesn't concern him.""
 
@@ -1835,7 +1863,7 @@ Flat and matter-of-fact.
 A beat. He changes the subject faster than the moment calls for.
 
 ""Anyway. Small thing to fixate on.""","1:korrin_ga_arc_close:Understood",
-XLII_korrin_c_ga_arc_close,DialogOptionSelected,"$option == korrin_ga_arc_close","DismissDialog",,,"DismissDialog - opened on the player fleet, EndConversation would leave the dialog hanging empty."
+XLII_korrin_c_ga_arc_close,DialogOptionSelected,$option == korrin_ga_arc_close,XLII_Korrin menu,,,"DismissDialog - opened on the player fleet, EndConversation would leave the dialog hanging empty."
 XLII_korrin_c_ga_ziggurat,XLII_KorrinComment,"XLII_Korrin topicIs korrin_ga_ziggurat","XLII_Korrin visual
 FireAll XLII_KorrinCGaZigguratOptions","""Commander."" He's still turning over that Tri-Tachyon operator's own words - bought, aimed, fired - and clearly pleased to have someone new to say it to.
 
@@ -1863,7 +1891,7 @@ XLII_Korrin rep 0.05","""That's the harder answer. I think it's also the right o
 He doesn't quite smile.
 
 ""Small comfort, either way. Two men prepared to die over a decoy, and neither will ever know it.""","1:korrin_ga_zig_close:Understood",
-XLII_korrin_c_ga_zig_close,DialogOptionSelected,"$option == korrin_ga_zig_close","DismissDialog",,,"DismissDialog - opened on the player fleet, EndConversation would leave the dialog hanging empty."
+XLII_korrin_c_ga_zig_close,DialogOptionSelected,$option == korrin_ga_zig_close,XLII_Korrin menu,,,"DismissDialog - opened on the player fleet, EndConversation would leave the dialog hanging empty."
 XLII_korrin_c_ga_loke_dead,XLII_KorrinComment,"XLII_Korrin topicIs korrin_ga_loke
 $global.murderedCloneLoke","XLII_Korrin visual
 FireAll XLII_KorrinCGaLokeDeadOptions","""Commander. That 'clone.'""
@@ -1874,26 +1902,26 @@ A pause - not building to anything, clearly just deciding how to phrase it.
 XLII_korrin_c_ga_loke_opt_kanta,XLII_KorrinCGaLokeDeadOptions,,,,"10:korrin_ga_loke_kanta:Kanta needed to see it was final",
 XLII_korrin_c_ga_loke_opt_didnt,XLII_KorrinCGaLokeDeadOptions,,,,"11:korrin_ga_loke_didnt:Honestly, I didn't think much about it",
 XLII_korrin_c_ga_loke_opt_later,XLII_KorrinCGaLokeDeadOptions,,,,"100:korrin_defer:Not now",
-XLII_korrin_a_ga_loke_kanta,DialogOptionSelected,"$option == korrin_ga_loke_kanta","XLII_Korrin topicDone
+XLII_korrin_a_ga_loke_kanta,DialogOptionSelected,$option == korrin_ga_loke_kanta,"XLII_Korrin topicDone
 XLII_Korrin rep 0.03","""Costed, deliberate. I understand it - not sure I like it.""
 
 He takes a moment, tapping his fingers against a datapad.
 
-""Pity, we can't just make Kanta 'disappear'. A real happy ending...""","1:korrin_ga_loke_close:Understood",
+""Pity we can't just make Kanta 'disappear'. A real happy ending...""",1:korrin_ga_loke_close:Understood,
 XLII_korrin_a_ga_loke_didnt,DialogOptionSelected,"$option == korrin_ga_loke_didnt","XLII_Korrin topicDone
 XLII_Korrin rep 0.04","""That's the answer I believe, for what it's worth.""
 
 A beat.
 
 ""I read casualty lists for entertainment, Commander. I don't think I've ever managed not to wonder about one of them. I don't know what to do with a version of that where nobody did.""","1:korrin_ga_loke_close:Understood",
-XLII_korrin_c_ga_loke_close,DialogOptionSelected,"$option == korrin_ga_loke_close","DismissDialog",,,"DismissDialog - opened on the player fleet, EndConversation would leave the dialog hanging empty."
+XLII_korrin_c_ga_loke_close,DialogOptionSelected,$option == korrin_ga_loke_close,XLII_Korrin menu,,,"DismissDialog - opened on the player fleet, EndConversation would leave the dialog hanging empty."
 XLII_korrin_c_ga_loke_live,XLII_KorrinComment,"XLII_Korrin topicIs korrin_ga_loke
 !$global.murderedCloneLoke","XLII_Korrin visual
 FireAll XLII_KorrinCGaLokeLiveOptions","""Commander. That 'clone.'""
 
 A pause - not building to anything, clearly just deciding how to phrase it.
 
-""You didn't need to keep them alive. Probably a worse fate.""",,"Galatia Academy thread, beat 3 of 4 - saved branch (gaATG_returnLokeAirlock1a, the with-helmet ejection."
+""You didn't need to keep him alive. Probably a worse fate.""",,"Galatia Academy thread, beat 3 of 4 - saved branch (gaATG_returnLokeAirlock1a, the with-helmet ejection."
 XLII_korrin_c_ga_loke_opt_live,XLII_KorrinCGaLokeLiveOptions,,,,"10:korrin_ga_loke_live_reason:Didn't want to piss off Kanta",
 XLII_korrin_c_ga_loke_opt_live_later,XLII_KorrinCGaLokeLiveOptions,,,,"100:korrin_defer:Not now",
 XLII_korrin_a_ga_loke_live,DialogOptionSelected,"$option == korrin_ga_loke_live_reason","XLII_Korrin topicDone
@@ -1902,7 +1930,7 @@ XLII_Korrin rep 0.03","""A specific reason, not just a performance of one. Good.
 A pause, the closest he gets to pleased.
 
 ""I guess we'll see how this all plays out.""","1:korrin_ga_loke_live_close:Understood",
-XLII_korrin_c_ga_loke_live_close,DialogOptionSelected,"$option == korrin_ga_loke_live_close","DismissDialog",,,"DismissDialog - opened on the player fleet, EndConversation would leave the dialog hanging empty."
+XLII_korrin_c_ga_loke_live_close,DialogOptionSelected,$option == korrin_ga_loke_live_close,XLII_Korrin menu,,,"DismissDialog - opened on the player fleet, EndConversation would leave the dialog hanging empty."
 XLII_korrin_c_ga_baird,XLII_KorrinComment,"XLII_Korrin topicIs korrin_ga_baird_betrayal","XLII_Korrin visual
 FireAll XLII_KorrinCGaBairdOptions","""Commander. Baird."" A beat - he's asking for an account, not offering one.
 
@@ -1916,15 +1944,15 @@ XLII_Korrin rep 0.04","""That tracks with everything else about her. Priced the 
 A pause.
 
 ""Did she genuinely not see it, or did she just never bother to ask?""","1:korrin_ga_baird_close:Understood",
-XLII_korrin_a_ga_baird_reap,DialogOptionSelected,"$option == korrin_ga_baird_reap","XLII_Korrin topicDone
-XLII_Korrin rep 0.04","""...You said that at her?""
+XLII_korrin_a_ga_baird_reap,DialogOptionSelected,$option == korrin_ga_baird_reap,"XLII_Korrin topicDone
+XLII_Korrin rep 0.04","""...You said that to her?""
 
 A beat, genuine surprise.
 
 ""Of everything you could have said, that's the one that moved her. I wonder if it worked because it was true, or because nobody talks to her like that.""
 
-""Which was it?""","1:korrin_ga_baird_close:Understood",
-XLII_korrin_c_ga_baird_close,DialogOptionSelected,"$option == korrin_ga_baird_close","DismissDialog",,,"DismissDialog - opened on the player fleet, EndConversation would leave the dialog hanging empty."
+""Which was it?""",1:korrin_ga_baird_close:Understood,
+XLII_korrin_c_ga_baird_close,DialogOptionSelected,$option == korrin_ga_baird_close,XLII_Korrin menu,,,"DismissDialog - opened on the player fleet, EndConversation would leave the dialog hanging empty."
 XLII_korrin_c_sdtu_macario,XLII_KorrinComment,"XLII_Korrin topicIs korrin_sdtu_macario","XLII_Korrin visual
 FireAll XLII_KorrinCSdtuMacarioOptions","""Commander. Sindria.""
 
@@ -1940,7 +1968,7 @@ XLII_korrin_a_sdtu_macario_hated,DialogOptionSelected,"$option == korrin_sdtu_ma
 XLII_Korrin rep 0.03","""The same idea, upside down. If the people who matter to him already distrust you, then anyone in that circle who doesn't stands out - and he gets to watch who moves toward you.""
 
 ""Has he told you yet what he actually wants that circle to do, or is he still letting you work that out for him?""","1:korrin_sdtu_macario_close:Understood",
-XLII_korrin_c_sdtu_macario_close,DialogOptionSelected,"$option == korrin_sdtu_macario_close","DismissDialog",,,"DismissDialog - opened on the player fleet, EndConversation would leave the dialog hanging empty."
+XLII_korrin_c_sdtu_macario_close,DialogOptionSelected,$option == korrin_sdtu_macario_close,XLII_Korrin menu,,,"DismissDialog - opened on the player fleet, EndConversation would leave the dialog hanging empty."
 XLII_korrin_c_aio_ancker,XLII_KorrinComment,"XLII_Korrin topicIs korrin_aio_ancker","XLII_Korrin visual
 FireAll XLII_KorrinCAnckerOptions","He has the visitor log from the last docking pulled up, and he has stopped scrolling.
 
@@ -2022,7 +2050,6 @@ XLII_korrin_a_mirror_opt_a,DialogOptionSelected,"$option == korrin_mirror_opt_a"
 XLII_korrin_a_mirror_opt_b,DialogOptionSelected,"$option == korrin_mirror_opt_b","XLII_Korrin topicDone","""At least that's honest."" He doesn't sound like it helps. ""I'd rather have heard that than a justification. It still doesn't change what's on the other side of this.""
 
 ""I'm still not doing the rest of it with you.""","1:korrin_mirror_close:Understood",
-XLII_korrin_o_mirror_defer,XLII_KorrinMirrorAssaultOptions,,,,"100:korrin_defer:Not now","Shared decline handler - moves the topic to the backlog. Since the leave action waits on this topic resolving, declining also defers his actual departure, not just the conversation."
 XLII_korrin_c_mirror_close,DialogOptionSelected,"$option == korrin_mirror_close","DismissDialog",,,"DismissDialog - the popup is opened on the player fleet, where EndConversation does nothing."
 "#END [KORRIN] Dialogue Topics",,,,,,
 ,,,,,,
@@ -2113,7 +2140,7 @@ He turns the datapad over.
 
 ""I would rather look at it.""","1:korrin_done:Leave it there",
 XLII_korrin_o_ringport_liked,XLII_KorrinT_ringport,,,,"11:korrin_ringport_liked:Did you like any of them?",
-XLII_korrin_n_ringport_liked,DialogOptionSelected,"$option == korrin_ringport_liked","$global.XLII_korrin_asked_ringport = true
+XLII_korrin_n_ringport_liked,DialogOptionSelected,$option == korrin_ringport_liked,"$global.XLII_korrin_asked_ringport = true
 $global.XLII_korrin_heard_michal = true
 FireAll XLII_KorrinT_ringport_liked","""Michal - records office, three doors down from mine. He ran the manifest audits - the real paperwork, not just the cargo count.""
 
@@ -2125,7 +2152,7 @@ He sets his own slate down for this one.
 
 He lets out a dramatic sigh.
 
-""Reasonably, he could've of just been worried I'd lose my job. Not sure he'd think I was part of some greater plot to destroy his home. Most there believed we had given up on taking Ring-Port.""
+""Reasonably, he could've just been worried I'd lose my job. Not sure he'd think I was part of some greater plot to destroy his home. Most there believed we had given up on taking Ring-Port.""
 
 ""...He is not on the detainee manifest. He is not on the casualty list either. Those are the only two lists there are.""",,
 XLII_korrin_o_ringport_liked_look,XLII_KorrinT_ringport_liked,,,,"10:korrin_ringport_liked_look:You could look for him",
@@ -2147,9 +2174,9 @@ He does not raise his voice but he does not let it go either.
 ""Do not do it in front of me.""","1:korrin_done:Leave it there","TRAP - contempt. Terminal. He argues rather than withdrawing."
 XLII_korrin_o_ringport_back,XLII_KorrinT_ringport,,,,"100:korrin_topic_back:Never mind",
 XLII_korrin_opt_sector,XLII_KorrinTalkOptions,"!$global.XLII_korrin_asked_sector","XLII_Korrin offer korrin_ask_sector casual 100",,"12:korrin_ask_sector:You had questions about the Sector",
-XLII_korrin_open_sector,DialogOptionSelected,"$option == korrin_ask_sector","FireAll XLII_KorrinT_sector","""Well, since I have you."" He pulls up a survey packet and does not bother hiding what he thinks of it.
+XLII_korrin_open_sector,DialogOptionSelected,$option == korrin_ask_sector,FireAll XLII_KorrinT_sector,"""Well, since I have you."" He pulls up a survey packet and does not bother hiding what he thinks of it.
 
-""The Office writes these for people who have never been through the Rift, by people who have never been through the Rift. This one calls the Hegemony broadly analogous to the Alliance, while written with the upmost contempt.""
+""The Office writes these for people who have never been through the Rift, by people who have never been through the Rift. This one calls the Hegemony broadly analogous to the Alliance, while written with the utmost contempt.""
 
 He sets the packet face-down on the console.
 
@@ -2194,7 +2221,9 @@ XLII_korrin_n_sector_losers_true,DialogOptionSelected,"$option == korrin_sector_
 XLII_korrin_o_sector_back,XLII_KorrinT_sector,,,,"100:korrin_topic_back:Never mind",
 XLII_korrin_opt_descent,XLII_KorrinTalkOptions,"!$global.XLII_korrin_asked_descent
 XLII_Korrin repAtLeast FAVORABLE
-$global.XLII_korrin_asked_ringport","XLII_Korrin offer korrin_ask_descent casual 100",,"20:korrin_ask_descent:Where were you actually from?","Tier 1. Needs the Ring-Port topic first."
+$global.XLII_korrin_asked_ringport
+!$global.XLII_burnTheMachineComplete
+!$global.XLII_burnTheMachineFailed",XLII_Korrin offer korrin_ask_descent casual 100,,20:korrin_ask_descent:Where were you actually from?,Tier 1. Needs the Ring-Port topic first.
 XLII_korrin_open_descent,DialogOptionSelected,"$option == korrin_ask_descent","FireAll XLII_KorrinT_descent","""You have been polite about not asking.""
 
 He does not look uncomfortable. If anything he looks relieved to be putting it down.
@@ -2249,7 +2278,9 @@ He cuts himself off.
 XLII_korrin_o_descent_back,XLII_KorrinT_descent,,,,"100:korrin_topic_back:Never mind",
 XLII_korrin_opt_office,XLII_KorrinTalkOptions,"!$global.XLII_korrin_asked_office
 XLII_Korrin repAtLeast FAVORABLE
-$global.XLII_korrin_asked_career","XLII_Korrin offer korrin_ask_office casual 100",,"21:korrin_ask_office:Does the Office have a file on you?","Tier 1. Needs the career topic - who read the flag is the thread that leads here."
+$global.XLII_korrin_asked_career
+!$global.XLII_burnTheMachineComplete
+!$global.XLII_burnTheMachineFailed",XLII_Korrin offer korrin_ask_office casual 100,,21:korrin_ask_office:Does the Office have a file on you?,Tier 1. Needs the career topic - who read the flag is the thread that leads here.
 XLII_korrin_open_office,DialogOptionSelected,"$option == korrin_ask_office","FireAll XLII_KorrinT_office","""It does not.""
 
 He seems to enjoy this more than he ought to.
@@ -2263,18 +2294,18 @@ XLII_korrin_n_office_protect_prefer,DialogOptionSelected,"$option == korrin_offi
 
 He does not dress it any further than that.","1:korrin_done:Leave it there",
 XLII_korrin_o_office_protect_who,XLII_KorrinT_office_protect,,,,"11:korrin_office_protect_who:Who would bother?",
-XLII_korrin_n_office_protect_who,DialogOptionSelected,"$option == korrin_office_protect_who","XLII_Korrin rep 0.03","""Two people in the Alliance could have done it without leaving a trace.""
+XLII_korrin_n_office_protect_who,DialogOptionSelected,$option == korrin_office_protect_who,XLII_Korrin rep 0.03,"""Two people in the Alliance could have done it without leaving a trace.""
 
-""One of them runs the Alliance, the other run the Office's field ops...""
+""One of them runs the Alliance, the other runs the Office's field ops...""
 
-""It makes it an easy assumption. I doubt the Office is protecting me from the Office.""","1:korrin_done:Leave it there",
+""It makes it an easy assumption. I doubt the Office is protecting me from the Office.""",1:korrin_done:Leave it there,
 XLII_korrin_o_office_keeping,XLII_KorrinT_office,,,,"11:korrin_office_keeping:Someone's keeping you for something",
-XLII_korrin_n_office_keeping,DialogOptionSelected,"$option == korrin_office_keeping","$global.XLII_korrin_asked_office = true
+XLII_korrin_n_office_keeping,DialogOptionSelected,$option == korrin_office_keeping,"$global.XLII_korrin_asked_office = true
 FireAll XLII_KorrinT_office_keeping","He considers it properly. He does not like it and he does not dismiss it.
 
 ""That is the other one. I have had both, and I keep choosing the first, which is either judgment or preference. I cannot always tell those apart.""
 
-""But I would rather avoid telling with the AIO... So for that I hope you are wrong.""",,
+""But I would rather avoid dealing with the AIO... So for that I hope you are wrong.""",,
 XLII_korrin_o_office_keeping_what,XLII_KorrinT_office_keeping,,,,"10:korrin_office_keeping_what:Kept for what?",
 XLII_korrin_n_office_keeping_what,DialogOptionSelected,"$option == korrin_office_keeping_what","XLII_Korrin rep 0.05","""The Office keeps things it cannot use yet.""
 
@@ -2295,8 +2326,10 @@ He stops.
 XLII_korrin_o_office_back,XLII_KorrinT_office,,,,"100:korrin_topic_back:Never mind",
 XLII_korrin_opt_august,XLII_KorrinTalkOptions,"!$global.XLII_korrin_asked_august
 XLII_Korrin repAtLeast FAVORABLE
-$global.XLII_korrin_asked_career","XLII_Korrin offer korrin_ask_august casual 100",,"22:korrin_ask_august:What is August like to work for?","Tier 1. Needs the career topic - you have to know how he got here before asking who he answers to."
-XLII_korrin_open_august,DialogOptionSelected,"$option == korrin_ask_august","FireAll XLII_KorrinT_august","""He is exact. He reads everything you send him, and he answers it himself, inside a day.""
+$global.XLII_korrin_asked_career
+!$global.XLII_burnTheMachineComplete
+!$global.XLII_burnTheMachineFailed",XLII_Korrin offer korrin_ask_august casual 100,,22:korrin_ask_august:What is August like to work for?,Tier 1. Needs the career topic - you have to know how he got here before asking who he answers to.
+XLII_korrin_open_august,DialogOptionSelected,$option == korrin_ask_august,FireAll XLII_KorrinT_august,"""He is exact. He reads everything you send him, and he answers it himself, inside a day.""
 
 There is no institutional armor on it at all. He is simply reporting.
 
@@ -2304,7 +2337,7 @@ There is no institutional armor on it at all. He is simply reporting.
 
 He pauses and takes a moment.
 
-""Honestly, I don't know another side of him, I've just been told one, and that it's usually cold.""",,
+""Honestly, I don't know another side of him; I've just been told there is one, and that it's usually cold.""",,
 XLII_korrin_o_august_normal,XLII_KorrinT_august,,,,"10:korrin_august_normal:That isn't normal",
 XLII_korrin_n_august_normal,DialogOptionSelected,"$option == korrin_august_normal","$global.XLII_korrin_asked_august = true
 FireAll XLII_KorrinT_august_normal","""No.""
@@ -2344,7 +2377,9 @@ XLII_korrin_o_august_back,XLII_KorrinT_august,,,,"100:korrin_topic_back:Never mi
 XLII_korrin_opt_emil,XLII_KorrinTalkOptions,"!$global.XLII_korrin_asked_emil
 XLII_Korrin repAtLeast WELCOMING
 $global.XLII_korrin_asked_august
-$global.XLII_korrin_asked_descent","XLII_Korrin offer korrin_ask_emil casual 100",,"30:korrin_ask_emil:You've never explained why he answers you himself","Tier 2. First live wire."
+$global.XLII_korrin_asked_descent
+!$global.XLII_burnTheMachineComplete
+!$global.XLII_burnTheMachineFailed",XLII_Korrin offer korrin_ask_emil casual 100,,30:korrin_ask_emil:You've never explained why he answers you himself,Tier 2. First live wire.
 XLII_korrin_open_emil,DialogOptionSelected,"$option == korrin_ask_emil","FireAll XLII_KorrinT_emil","""You have been circling it. So have I.""
 
 He is running his thumb along the edge of a datapad he is not reading, over and over.
@@ -2400,7 +2435,9 @@ He says it the way you said it. Quickly, and without having done any of the work
 XLII_korrin_o_emil_back,XLII_KorrinT_emil,,,,"100:korrin_topic_back:Never mind",
 XLII_korrin_opt_succession,XLII_KorrinTalkOptions,"!$global.XLII_korrin_asked_succession
 XLII_Korrin repAtLeast WELCOMING
-$global.XLII_korrin_asked_emil","XLII_Korrin offer korrin_ask_succession casual 100",,"31:korrin_ask_succession:What happens after August?","Tier 2 capstone. He has no answer, and the honesty about not having one is the payoff."
+$global.XLII_korrin_asked_emil
+!$global.XLII_burnTheMachineComplete
+!$global.XLII_burnTheMachineFailed",XLII_Korrin offer korrin_ask_succession casual 100,,31:korrin_ask_succession:What happens after August?,"Tier 2 capstone. He has no answer, and the honesty about not having one is the payoff."
 XLII_korrin_open_succession,DialogOptionSelected,"$option == korrin_ask_succession",,"""There is no real succession plan. Everybody knows that - it is the one genuinely public fact about the Alliance.""
 
 A beat.
@@ -2416,8 +2453,8 @@ XLII_korrin_cont_succession,DialogOptionSelected,"$option == korrin_succession_c
 
 ""Four years, and I do not have an answer. That is not modesty and it is not humility. It is the state of the file. I keep the question open because closing it would mean deciding what the Alliance is for. Every version of that sentence I have drafted has been a lie.""",,
 XLII_korrin_o_succession_august,XLII_KorrinT_succession,,,,"10:korrin_succession_august:Nobody has an answer",
-XLII_korrin_n_succession_august,DialogOptionSelected,"$option == korrin_succession_august","$global.XLII_korrin_asked_succession = true
-FireAll XLII_KorrinT_succession_august","""No. You're right. If August has had fifty cycles and still does not.""
+XLII_korrin_n_succession_august,DialogOptionSelected,$option == korrin_succession_august,"$global.XLII_korrin_asked_succession = true
+FireAll XLII_KorrinT_succession_august","""No. You're right. August has had fifty cycles and still does not have an answer.""
 
 A pause.
 
@@ -2474,7 +2511,7 @@ $global.XLII_korrin_asked_succession","XLII_Korrin offer korrin_ask_stay casual 
 XLII_korrin_open_stay,DialogOptionSelected,"$option == korrin_ask_stay","FireAll XLII_KorrinT_stay","""Because nobody has told me I have to stop being curious, and out here nobody ever will."" He sighs briefly. ""Back home- Well, let's just say there is a limit on curiosity in a military junta.""
 
 ""There is a whole Sector on the other side of that Rift I have not seen a single document about, let alone the place itself. I have spent a career reading other people's discoveries. I would like, once, to make my own.""",,
-XLII_korrin_o_stay_rift,XLII_KorrinT_stay,,,,"10:korrin_stay_rift:There is a lot to see past outside of Fafnir",
+XLII_korrin_o_stay_rift,XLII_KorrinT_stay,!$global.XLII_riftCollapsed,,,10:korrin_stay_rift:There is a lot to see outside of Fafnir,
 XLII_korrin_n_stay_rift,DialogOptionSelected,"$option == korrin_stay_rift","$global.XLII_korrin_asked_stay = true
 XLII_Korrin rep 0.05","""Yes. And every cycle I spend flagging Hegemony traffic patterns is a cycle I am not on the other side of it.""
 
@@ -2511,7 +2548,7 @@ Flat, and clearly relieved to hear someone else say it.
 
 ""I have made peace with a great many things by declining to look at them closely. I would like to keep this one filed under the same heading.""","1:korrin_done:Leave it there",
 XLII_korrin_opt_michal_epilogue,XLII_KorrinTalkOptions,"!$global.XLII_korrin_asked_michal_epilogue
-$global.XLII_korrin_michal_resolved","XLII_Korrin offer korrin_michal_epilogue casual 60",,"14:korrin_ask_michal_epilogue:Do you still think about Michal?",
+$global.XLII_korrin_michal_resolved",XLII_Korrin offer korrin_ask_michal_epilogue casual 60,,14:korrin_ask_michal_epilogue:Do you still think about Michal?,
 XLII_korrin_open_michal_epilogue,DialogOptionSelected,"$option == korrin_ask_michal_epilogue","$global.XLII_korrin_asked_michal_epilogue = true
 XLII_Korrin rep 0.03","""Some days. Not as an ache - as an unfinished entry.""
 
@@ -2519,7 +2556,7 @@ He is turning a stylus end over end between two fingers, the same motion he make
 
 ""I do not like unfinished entries. I am aware that most of what I am describing is a filing preference and not a feeling. I have decided I am allowed both.""","1:korrin_done:Leave it there",
 XLII_korrin_opt_offduty,XLII_KorrinTalkOptions,,,,"91:korrin_ask_offduty:How are you keeping?","Repeatable, no reputation, never spent - keeps the menu from being bare. Three variants. Sort order 91 - always between """"Ask him about something else."""" (90) and """"Nothing right now."""" (100)."
-XLII_korrin_open_offduty,DialogOptionSelected,"$option == korrin_ask_offduty","XLII_Korrin menu","""Reading freight manifests. Domain-era, mostly - Kori's archive holds thousand of them and no index.""
+XLII_korrin_open_offduty,DialogOptionSelected,$option == korrin_ask_offduty,XLII_Korrin menu,"""Reading freight manifests. Domain-era, mostly - Kori's archive holds thousands of them and no index.""
 
 He seems entirely content about this.
 
@@ -2706,7 +2743,8 @@ XLII_korrin_a_gift_s5_earned,DialogOptionSelected,"$option == korrin_gift_s5_ear
 ""Which leaves the part where I decide what an honest clerk does with the rarest thing anyone has ever handed him.""",,
 XLII_korrin_o_gift_s5_bythebook,XLII_KorrinGSurvey5Followup,,,,"20:korrin_gift_s5_bythebook:Log it. For once, do it by the book",
 XLII_korrin_o_gift_s5_keepone,XLII_KorrinGSurvey5Followup,,,,"21:korrin_gift_s5_keepone:Keep it. You're allowed exactly one thing that isn't filed",
-XLII_korrin_o_gift_s5_august,XLII_KorrinGSurvey5Followup,,,,"22:korrin_gift_s5_august:Give it to August. It's above your clearance either way",
+XLII_korrin_o_gift_s5_august,XLII_KorrinGSurvey5Followup,"!$global.XLII_burnTheMachineComplete
+!$global.XLII_burnTheMachineFailed",,,22:korrin_gift_s5_august:Give it to August. It's above your clearance either way,
 XLII_korrin_a_gift_s5_bythebook,DialogOptionSelected,"$option == korrin_gift_s5_bythebook","XLII_Korrin rep 0.06","""By the book. Correctly labelled, correctly stored, correctly forgotten the moment it stops being useful to anyone but a filing system.""
 
 He does not do any of the things he just described.","1:korrin_done:Leave it there",
@@ -2800,13 +2838,13 @@ XLII_Korrin rep 0.03","""Still running.""
 
 ""I checked, obviously. Alliance-operated now, same ore, better numbers than the ones I mentioned. I do not know why that mattered to confirm, only that it did.""","1:korrin_done:Leave it there",
 XLII_korrin_opt_nidhogg,XLII_KorrinTalkOptions,"!$global.XLII_korrin_asked_nidhogg","XLII_Korrin offer korrin_ask_nidhogg casual 100",,"55:korrin_ask_nidhogg:What's actually out at Nidhogg?",
-XLII_korrin_open_nidhogg,DialogOptionSelected,"$option == korrin_ask_nidhogg","FireAll XLII_KorrinT_nidhogg","""Sensor stations, watching a star that has not done anything unusual in five billion years.""
+XLII_korrin_open_nidhogg,DialogOptionSelected,$option == korrin_ask_nidhogg,FireAll XLII_KorrinT_nidhogg,"""Sensor stations, watching a star that has not done anything unusual in five billion years.""
 
 He says it entirely straight.
 
-""I asked why we still crew the maintenance runs, and the answer I got was 'in case it does.' - but that wasn't entirely true, we don't actually have any people stationed there anymore, yet the sensors are maintained all the same""",,
+""I asked why we still crew the maintenance runs, and the answer I got was 'in case it does.' - but that wasn't entirely true, we don't actually have any people stationed there anymore, yet the sensors are maintained all the same.""",,
 XLII_korrin_o_nidhogg_fair,XLII_KorrinT_nidhogg,,,,"10:korrin_nid_fair:Fair enough",
-XLII_korrin_o_nidhogg_expensive,XLII_KorrinT_nidhogg,,,,"11:korrin_nid_expensive:That's a very expensive 'in case.'",
+XLII_korrin_o_nidhogg_expensive,XLII_KorrinT_nidhogg,,,,11:korrin_nid_expensive:That's a very expensive 'in case',
 XLII_korrin_n_nidhogg_fair,DialogOptionSelected,"$option == korrin_nid_fair","$global.XLII_korrin_asked_nidhogg = true
 XLII_Korrin rep 0.02","""It is the correct answer."" He allows a beat for it. ""That does not make it a satisfying one.""","1:korrin_done:Leave it there",
 XLII_korrin_n_nidhogg_expensive,DialogOptionSelected,"$option == korrin_nid_expensive","$global.XLII_korrin_asked_nidhogg = true
@@ -2883,9 +2921,9 @@ $global.XLII_wasteNotAftermathAcked = true","He doesn't say much on the way back
 ""We didn't lose because we were careless. We lost because someone decided ahead of time what losing the evidence was worth to them, and it turned out to be more than we had to spend getting it.""
 
 ""I don't know yet whether this was one place, or the first one we'll just never get proof of. I'd like to find out before I decide how angry I'm allowed to be about it.""","1:korrin_waste_not_aftermath_close:Leave it there","No rep delta, unlike the observed/forced branches - this one didn't go well, and nothing about it reflects on the player's judgment the way a choice between those two did."
-XLII_korrin_waste_not_aftermath_close,DialogOptionSelected,"$option == korrin_waste_not_aftermath_close","DismissDialog",,,
-XLII_korrin_c_office_exchange,XLII_KorrinComment,"XLII_Korrin topicIs korrin_office_exchange_reaction","XLII_Korrin visual
-FireAll XLII_KorrinCOfficeExchangeOptions","""So it isn't a operation that got out of hand. It's a program."" He says it flatly, like he's updating a file rather than reacting to one. ""Monroe didn't even bother denying it to your face. That's not an oversight on her part, Commander. That's confidence.""
+XLII_korrin_waste_not_aftermath_close,DialogOptionSelected,$option == korrin_waste_not_aftermath_close,XLII_Korrin menu,,,
+XLII_korrin_c_office_exchange,XLII_KorrinComment,XLII_Korrin topicIs korrin_office_exchange_reaction,"XLII_Korrin visual
+FireAll XLII_KorrinCOfficeExchangeOptions","""So it isn't an operation that got out of hand. It's a program."" He says it flatly, like he's updating a file rather than reacting to one. ""Monroe didn't even bother denying it to your face. That's not an oversight on her part, Commander. That's confidence.""
 
 A pause.
 
@@ -2900,9 +2938,8 @@ XLII_Korrin rep 0.01","""Maybe."" He doesn't sound convinced, but he doesn't sou
 "#END [KORRIN] Casual Topics",,,,,,
 ,,,,,,
 # [KORRIN] Dev Testing,,,,,,
-XLII_korrin_dev_opt_menu,XLII_KorrinTalkOptions,"$global.isDevMode",,,"200:korrin_dev_menu:>> (dev) adjust reputation","Dev-only, same gating convention vanilla uses ($global.isDevMode - see e.g. base game's ""lkeDevMazMenuOption""), colored 122,122,122 to mark it as a dev command rather than the vanilla gray token. No offer cell on purpose: like Leave/Ask-something-else, it always shows and never counts against the topic-draw budget."
-XLII_korrin_dev_open_menu,DialogOptionSelected,"$option == korrin_dev_menu","SetOptionColor korrin_dev_menu ""122,122,122,255""
-FireAll XLII_KorrinDevOptions","(dev) for testing rep-gated content without playing through every conversation to earn it.",,
+XLII_korrin_dev_opt_menu,XLII_KorrinTalkOptions,$global.isDevMode,"SetOptionColor korrin_dev_menu ""122,122,122,255""",,200:korrin_dev_menu:>> (dev) adjust reputation,"Dev-only, same gating convention vanilla uses ($global.isDevMode - see e.g. base game's ""lkeDevMazMenuOption""), colored 122,122,122 to mark it as a dev command rather than the vanilla gray token. No offer cell on purpose: like Leave/Ask-something-else, it always shows and never counts against the topic-draw budget."
+XLII_korrin_dev_open_menu,DialogOptionSelected,$option == korrin_dev_menu,FireAll XLII_KorrinDevOptions,(dev) for testing rep-gated content without playing through every conversation to earn it.,,
 XLII_korrin_dev_o_increase,XLII_KorrinDevOptions,,"SetOptionColor korrin_dev_increase ""122,122,122,255""",,"10:korrin_dev_increase:>> (dev) increase",
 XLII_korrin_dev_o_decrease,XLII_KorrinDevOptions,,"SetOptionColor korrin_dev_decrease ""122,122,122,255""",,"11:korrin_dev_decrease:>> (dev) decrease",
 XLII_korrin_dev_o_back,XLII_KorrinDevOptions,,"SetOptionColor korrin_dev_back ""122,122,122,255""",,"100:korrin_dev_back:>> (dev) back to Talk menu",
@@ -3065,17 +3102,6 @@ A silence. You hear something - keys, or equipment - before he continues.
 ""Certain precautions are required for this channel, given what we're discussing.""
 
 ""The brief the Office gave me and what the Office actually knows are not the same document. I'll tell you what I can. Which is less than you'll want.""",,
-XLII_gate_logs_deflect_leave,DialogOptionSelected,"$option == gate_logs_deflect_leave
-$tag:XLII_fleet_admiral_emil","AdjustRepPerson XLII_fleet_admiral_emil COOPERATIVE 5
-$global.XLII_gateLogDeflected = true
-EndConversation","""Good."" A brief pause. ""And Commander - the Alliance doesn't forget the people who handle information correctly. Safe travels.""
-
-The link closes cleanly.",,
-XLII_gate_logs_deflect_press,DialogOptionSelected,"$option == gate_logs_press
-$tag:XLII_fleet_admiral_emil","$global.XLII_gateLogDeflected = true
-EndConversation","""Commander. I strongly suggest sealing your lips."" The voice is flat. ""We shall continue this another time.""
-
-The link terminates.",,
 XLII_gate_logs_q_base,XLII_GateLogsQuestions,"$tag:XLII_fleet_admiral_emil",,,,
 XLII_gate_logs_q1_opt,XLII_GateLogsQuestions,"$tag:XLII_fleet_admiral_emil
 !$global.XLII_logQ1Complete",,,"1:gate_logs_q1:Why did you stop trying to open the Gate?",
@@ -3270,8 +3296,9 @@ EndConversation","""Noted..."" He opens the datapad again. ""I'll be here.""",,"
 XLII_elias_return,OpenCDE,"$isPerson
 $tag:XLII_elias_korrin
 $global.XLII_blindEyeDeclined
-!$global.XLII_blindEyeMissionActive","ShowPersonVisual
-FireAll XLII_EliasReturnOptions","He answers without delay. The expression is the one you left him with - almost. ""Commander.""",,"Return visit after declining. Offers accept or leave."
+!$global.XLII_blindEyeMissionActive
+!$global.XLII_ringPortTaken","ShowPersonVisual
+FireAll XLII_EliasReturnOptions","He answers without delay. The expression is the one you left him with - almost. ""Commander.""",,Return visit after declining. Offers accept or leave.
 XLII_elias_return_opt_accept,XLII_EliasReturnOptions,,,,"1:elias_return_accept:I'll do it",
 XLII_elias_return_opt_leave,XLII_EliasReturnOptions,,,,"2:elias_return_leave:Not yet",
 XLII_elias_return_accept,DialogOptionSelected,"$option == elias_return_accept
@@ -3287,18 +3314,8 @@ XLII_elias_confirm_launch,DialogOptionSelected,"$option == elias_confirm_launch"
 XLII_elias_confirm_wait,DialogOptionSelected,"$option == elias_confirm_wait","EndConversation",,,
 XLII_elias_marines_ack_opt,XLII_EliasNeedMarinesOptions,,,,"1:elias_marines_ack:Understood",
 XLII_elias_marines_ack,DialogOptionSelected,"$option == elias_marines_ack","EndConversation",,,
-XLII_elias_active,OpenCDE,"$isPerson
-$tag:XLII_elias_korrin
-$global.XLII_blindEyeMissionActive","ShowPersonVisual
-XLII_Korrin meet
-FireAll XLII_EliasActiveOptions","He answers on the second ping. ""Nothing new from my end. The situation holds.""",,"Subsequent visits once mission is active."
-XLII_elias_active_ack,XLII_EliasActiveOptions,,,,"1:elias_ack:Understood",
-XLII_elias_dev_opt_skip_fight,XLII_EliasActiveOptions,"$global.isDevMode",,,"10:elias_dev_skip_fight:>> (dev) skip fight","Dev-only ($global.isDevMode - same convention as Korrin's own dev menu, XLII_korrin_dev_opt_menu). Moved here (author feedback) from an earlier, wrong location in Korrin's Companion Talk menu (XLII_KorrinTalkOptions) - that menu is only reachable via the intel screen once Korrin is aboard as a companion (ABOARD_OFFICER/ABOARD_RESERVE per korrin-companion.md's state table), which is always after Ring-Port is taken and he's been recruited - useless for a shortcut whose entire point is skipping the fight that takes Ring-Port in the first place. XLII_EliasActiveOptions is the actual repeatable ""talk to Korrin"" screen reached by contacting him after $global.XLII_blindEyeMissionActive is set (i.e. after accepting the mission and launching the assault at least once - see XLII_elias_active above) - redocking or re-commming from here doesn't require refighting to see this option again. Calls the same XLII_DevSkipRingPortFight rulecmd as before (unchanged) - only the rules.csv wiring moved."
 XLII_elias_dev_n_skip_fight,DialogOptionSelected,"$option == elias_dev_skip_fight","XLII_DevSkipRingPortFight",,,"Handler for XLII_elias_dev_opt_skip_fight above."
-XLII_elias_dev_opt_instant_victory,XLII_EliasActiveOptions,"$global.isDevMode",,,"11:elias_dev_instant_victory:>> (dev) instant victory","Dev-only ($global.isDevMode), same location/reasoning as XLII_elias_dev_opt_skip_fight above - see that row's notes for why this moved here from Korrin's Companion Talk menu. Calls the same XLII_DevSkipRingPortVictory rulecmd as before (unchanged) - only the rules.csv wiring moved."
 XLII_elias_dev_n_instant_victory,DialogOptionSelected,"$option == elias_dev_instant_victory","XLII_DevSkipRingPortVictory",,,"Handler for XLII_elias_dev_opt_instant_victory above."
-XLII_elias_active_leave,DialogOptionSelected,$option == elias_ack,"ShowDefaultVisual
-EndConversation",,,
 "#END [BLIND EYE] Act 2 - Korrin / Ring-Port",,,,,,
 ,,,,,,
 # [BLIND EYE] Act 3 - Post-Victory,,,,,,
@@ -3467,23 +3484,25 @@ DismissDialog",,,"Hands Ladon's coordinates and clears the bastion's standing ho
 "#END [CHAIN OF CUSTODY] Office Contact Intercept",,,,,,
 ,,,,,,
 # [CHAIN OF CUSTODY] Monroe Vetting,,,,,,
-XLII_monroe_vetting_open,XLII_MonroeVetting,"$global.XLII_aio_operative_revealed","ShowDefaultVisual","The approach towards the station alone tells you a lot. Checkpoints challenge the ship at ranges no crewed defense grid would be able to react to in time. Sensor arrays cycle through patterns that never quite repeat. The bastion resolves out of the dark already lit for a docking nobody scheduled anywhere you can see.
+XLII_monroe_vetting_open,XLII_MonroeVetting,$global.XLII_aio_operative_revealed,"$anckerWasMet = true 0
+ShowDefaultVisual","The approach towards the station alone tells you a lot. Checkpoints challenge the ship at ranges no crewed defense grid would be able to react to in time. Sensor arrays cycle through patterns that never quite repeat. The bastion resolves out of the dark already lit for a docking nobody scheduled anywhere you can see.
 
-The Tri-Tachyon livery and stenciling have been replaced by AIO markings. Whatever they refitted this for, they took paranoia as a design constraint before it took anything else - the redundancy stops reading as doctrine somewhere past the third layer and starts reading like something standing watch.","1:ancker_escort_arrival_met:Continue","Split this session: the arrival paragraph now stands alone with no portrait (ShowDefaultVisual - the bastion's own interaction image, not a person), separated from Ancker's own greeting by a plain Continue, so the player reads the approach alone before any character appears. Ancker's greeting moved to XLII_ancker_escort_greeting_met, reached via ancker_escort_arrival_met."
-XLII_monroe_vetting_open_unmet,XLII_MonroeVetting,"!$global.XLII_aio_operative_revealed","$global.XLII_aio_operative_revealed = true
-ShowDefaultVisual","The approach towards the station alone tells you a lot. Checkpoints challenge the ship at ranges no crewed defense grid would be able to react to in time. Sensor arrays cycle through patterns that never quite repeat. The bastion resolves out of the dark already lit for a docking nobody scheduled anywhere you can see. The Tri-Tachyon livery and stenciling have been replaced by AIO markings. Whatever they refitted this for, they took paranoia as a design constraint before it took anything else - the redundancy stops reading as doctrine somewhere past the third layer and starts reading like something standing watch.","1:ancker_escort_arrival_unmet:Continue","Split this session - see XLII_monroe_vetting_open's notes for the shared pattern. Ancker's greeting moved to XLII_ancker_escort_greeting_unmet, reached via ancker_escort_arrival_unmet. The reveal-flag side effect stays on this row (it must run regardless of the Continue click that follows) - XLII_RevealDanielAncker itself was retired this session along with Ancker's Ring-Port comm-directory placement, see XLII_PersonDanielAncker's doc comment."
+The Tri-Tachyon livery and stenciling have been replaced by AIO markings. Whatever they refitted this for, they took paranoia as a design constraint before it took anything else - the redundancy stops reading as doctrine somewhere past the third layer and starts reading like something standing watch.",1:ancker_escort_arrival_met:Continue,"Split this session: the arrival paragraph now stands alone with no portrait (ShowDefaultVisual - the bastion's own interaction image, not a person), separated from Ancker's own greeting by a plain Continue, so the player reads the approach alone before any character appears. Ancker's greeting moved to XLII_ancker_escort_greeting_met, reached via ancker_escort_arrival_met."
+XLII_monroe_vetting_open_unmet,XLII_MonroeVetting,!$global.XLII_aio_operative_revealed,"$anckerWasMet = false 0
+$global.XLII_aio_operative_revealed = true
+ShowDefaultVisual","The approach towards the station alone tells you a lot. Checkpoints challenge the ship at ranges no crewed defense grid would be able to react to in time. Sensor arrays cycle through patterns that never quite repeat. The bastion resolves out of the dark already lit for a docking nobody scheduled anywhere you can see. The Tri-Tachyon livery and stenciling have been replaced by AIO markings. Whatever they refitted this for, they took paranoia as a design constraint before it took anything else - the redundancy stops reading as doctrine somewhere past the third layer and starts reading like something standing watch.",1:ancker_escort_arrival_unmet:Continue,"Split this session - see XLII_monroe_vetting_open's notes for the shared pattern. Ancker's greeting moved to XLII_ancker_escort_greeting_unmet, reached via ancker_escort_arrival_unmet. The reveal-flag side effect stays on this row (it must run regardless of the Continue click that follows) - XLII_RevealDanielAncker itself was retired this session along with Ancker's Ring-Port comm-directory placement, see XLII_PersonDanielAncker's doc comment."
 XLII_ancker_escort_greeting_met,DialogOptionSelected,"$option == ancker_escort_arrival_met","ShowPersonVisual false XLII_aio_operative_Daniel
 FireAll XLII_AnckerEscortOptions","""Commander."" The same clipped address as before, nothing added to it. Ancker doesn't stand from wherever he's positioned - he's already watching the door you came through. ""Didn't expect to be the one meeting you here.""
 
 He doesn't offer more than that. ""I'll take you the rest of the way.""",,"New this session, split out of XLII_monroe_vetting_open so the bastion arrival paragraph could stand alone with no portrait first - see that row's notes."
-XLII_ancker_escort_greeting_unmet,DialogOptionSelected,"$option == ancker_escort_arrival_unmet","ShowPersonVisual false XLII_aio_operative_Daniel
+XLII_ancker_escort_greeting_unmet,DialogOptionSelected,$option == ancker_escort_arrival_unmet,"ShowPersonVisual false XLII_aio_operative_Daniel
 FireAll XLII_AnckerEscortOptions","A man is waiting at the end of the corridor, watching the door you came through with the specific patience of someone who already knows what's behind it.
 
-""Commander."" Nothing further offered - no rank, no department, the same ceremony he seems to always use. ""I'll take you the rest of the way.""",,"New this session, split out of XLII_monroe_vetting_open_unmet - see XLII_ancker_escort_greeting_met's notes for the shared reason."
-XLII_ancker_escort_opt_role_met,XLII_AnckerEscortOptions,"$global.XLII_aio_operative_revealed
-!$anckerAskedRole",,,"10:ancker_escort_role:Ask why he's the one who came",
-XLII_ancker_escort_opt_role_unmet,XLII_AnckerEscortOptions,"!$global.XLII_aio_operative_revealed
-!$anckerAskedRole",,,"10:ancker_escort_role:Ask what he does for the Office",
+""Commander."" Nothing further offered - no rank, no department, the flat, unhurried ceremony of someone who walks people down this corridor for a living. ""I'll take you the rest of the way.""",,"New this session, split out of XLII_monroe_vetting_open_unmet - see XLII_ancker_escort_greeting_met's notes for the shared reason."
+XLII_ancker_escort_opt_role_met,XLII_AnckerEscortOptions,"$anckerWasMet
+!$anckerAskedRole",,,10:ancker_escort_role:Ask why he's the one who came,
+XLII_ancker_escort_opt_role_unmet,XLII_AnckerEscortOptions,"!$anckerWasMet
+!$anckerAskedRole",,,10:ancker_escort_role:Ask what he does for the Office,
 XLII_ancker_escort_opt_kori,XLII_AnckerEscortOptions,"!$anckerAskedKori",,,"11:ancker_escort_kori:Do I finally get to learn what's under Kori?",
 XLII_ancker_escort_opt_silent,XLII_AnckerEscortOptions,,,,"12:ancker_escort_move_on:Keep walking",
 XLII_ancker_a_escort_role,DialogOptionSelected,"$option == ancker_escort_role","$anckerAskedRole = true 0
@@ -3566,7 +3585,6 @@ $global.XLII_nanoforgeQuestOffered
 XLII_NanoforgeExchange check
 !$global.XLII_nanoforgeQuestComplete","XLII_NanoforgeExchange install
 $global.XLII_nanoforgeQuestComplete = true
-AddCredits 1000000
 FireBest XLII_NanoforgeDeliverSP","The silhouette on the screen is still for a long moment.
 
 ""Some things are better kept off the record. But thank you, truly.""
@@ -3582,8 +3600,10 @@ A pause - the first one that doesn't feel like calculated investigation of you.
 ""Needless to say, this stays between us until then, Commander.""",1:nanoforge_deliver_close:Understood,"Timer removed this session: dropped XLII_StoreCurrentDay XLII_longsightUplinkDay from script (nothing reads that key anymore - see the deleted XLII_admiral_main_longsight_signal_opt) and reworded the closing lines so August no longer promises to initiate recontact. Korrin now nudges the player toward the sector-tour path directly (XLII_korrin_c_tour_nudge, fired off $global.XLII_nanoforgeQuestComplete), so the archive-hint/investigated path is the only route to Longsight recontact - see work/outline/main-story-endings.md's ""0b"".
 
 Mission split (this session): this row's own $global.XLII_nanoforgeQuestComplete = true is both OfficeReferralMission's own COMPLETED trigger and the queue condition for XLII_korrin_c_tour_nudge in korrin_topics.csv. ShapesOfOldMission itself no longer starts here - BeginMission ShapesOfOldMission moved to XLII_korrin_a_tour_nudge_in/_why (this session), so the mission is created by the player's own agreement in that conversation, not automatically at the forge handoff. Korrin proposes the plan there, not August here. ShapesOfOldMission covers the sector tour + Kori archive infiltration, ending at $global.XLII_koriInfiltrationComplete. See ENDING_ROADMAP.md step 3d."
-XLII_nanoforge_deliver_sp,XLII_NanoforgeDeliverSP,,AddStoryPoints 3,,,
-XLII_nanoforge_deliver_sp_ext,XLII_NanoforgeDeliverSP,$global.extendedMode,AddStoryPoints 1,,,"Extended Mode halves story point gain (ext_storyPointsPerLevel), so this gift is halved too, rounded down. Wins FireBest over the default row on condition count."
+XLII_nanoforge_deliver_sp,XLII_NanoforgeDeliverSP,,"AddCredits 1000000
+AddStoryPoints 3",,,
+XLII_nanoforge_deliver_sp_ext,XLII_NanoforgeDeliverSP,$global.extendedMode,"AddCredits 300000
+AddStoryPoints 1",,,"Extended Mode halves story point gain (ext_storyPointsPerLevel), so this gift is halved too, rounded down. Wins FireBest over the default row on condition count."
 XLII_nanoforge_deliver_close,DialogOptionSelected,$option == nanoforge_deliver_close,"ShowDefaultVisual
 EndConversation",,,
 "#END [CHAIN OF CUSTODY] Monroe Vetting",,,,,,
@@ -3674,7 +3694,7 @@ $tag:XLII_fleet_admiral_emil","FireAll XLII_AdmiralMainMenu",,,
 ,,,,,,
 # [MONROE] Standing Trade,,,,,,
 XLII_monroe_exchange_open,XLII_MonroeExchangeOpen,,"ShowPersonVisual false XLII_aio_director_Haspel
-$global.XLII_monroeExchangeIntroSeen = true","Monroe doesn't rise, and doesn't pretend the return visit is a surprise. ""Commander. I take it Mister Walt Hollis's suspicion bore fruit.""
+$global.XLII_monroeExchangeIntroSeen = true","Monroe doesn't rise, and doesn't pretend the return visit is a surprise. ""Commander. I take it Mister Walt Hollis's little errand brought you back to my door.""
 
 She lets that sit for a moment before continuing.
 
@@ -3684,7 +3704,7 @@ She lets that sit for a moment before continuing.
 
 A pause.
 
-""I'm not going to pretend that is a comfortable thing to have confirmed to your face. I'm going to offer you a standing arrangement regardless, because the arrangement exists with or without you, and you evidently have access to a supply the Office does not. Bring us Harvested Organs. We return processed cores - same substrate, same specification. Whatever conclusions you draw from that are yours to draw, Commander, on your own time.""","1:monroe_exchange_continue:Continue","New this session (author request, item 6 of TODO.md) - the standing Harvested Organs -> AuxCog Core exchange. Dispatched from XLII_CampaignPlugin.pickInteractionDialogPlugin() on any bastion revisit once both $global.XLII_officeVettingComplete and $global.XLII_wasteNotComplete are set - gated on the latter so this never surfaces before the player has personally seen what an AuxCog Core actually is and where it comes from. Monroe confirms outright that Waste Not's site was not an isolated black operation."
+""I'm not going to pretend that is a comfortable thing to have confirmed to your face. I'm going to offer you a standing arrangement regardless, because the arrangement exists with or without you, and you evidently have access to a supply the Office does not. Bring us Harvested Organs. We return processed cores - same substrate, same specification. Whatever conclusions you draw from that are yours to draw, Commander, on your own time.""",1:monroe_exchange_continue:Continue,"New this session (author request, item 6 of TODO.md) - the standing Harvested Organs -> AuxCog Core exchange. Dispatched from XLII_CampaignPlugin.pickInteractionDialogPlugin() on any bastion revisit once both $global.XLII_officeVettingComplete and $global.XLII_wasteNotComplete are set - gated on the latter so this never surfaces before the player has personally seen what an AuxCog Core actually is and where it comes from. Monroe confirms outright that Waste Not's site was not an isolated black operation."
 XLII_monroe_exchange_continue_sel,DialogOptionSelected,"$option == monroe_exchange_continue","FireAll XLII_MonroeExchangeOptions",,,
 XLII_monroe_exchange_return,XLII_MonroeExchangeReturn,,"ShowPersonVisual false XLII_aio_director_Haspel
 FireAll XLII_MonroeExchangeOptions","Monroe doesn't look up right away. ""Commander. Same arrangement as before, I take it.""",,"Added alongside XLII_MonroeExchangeOpen (author request) - every bastion visit after the first skipped straight back into the full reveal paragraph verbatim, which read as Monroe repeating herself. XLII_CampaignPlugin now dispatches here instead once $global.XLII_monroeExchangeIntroSeen is set (by the open row above), going straight to the standing menu rather than replaying the reveal."
@@ -3711,8 +3731,7 @@ XLII_waste_not_bar_add,AddBarEvents,"!$market.isHidden
 XLII_Korrin aboard
 $global.XLII_nanoforgeQuestComplete
 !$global.XLII_wasteNotStarted
-XLII_IsWasteNotHookMarket","XLII_LockWasteNotHookMarket
-AddBarEvent XLII_waste_not_hook ""Talk to the plainly-dressed man"" ""An unremarkable man at a corner table - no faction patch, no unit marking. He's watching the door, not the drink in front of him."" highlight",,,"Bug fix (author request): used to have no market restriction at all, so Walt could turn up in every bar the player docked at simultaneously. XLII_IsWasteNotHookMarket/XLII_LockWasteNotHookMarket lock him to whichever market he first appears at - see those classes' own doc comments."
+XLII_IsWasteNotHookMarket","AddBarEvent XLII_waste_not_hook ""Talk to the plainly-dressed man"" ""An unremarkable man at a corner table - no faction patch, no unit marking. He's watching the door, not the drink in front of him."" highlight",,,"Bug fix (author request): used to have no market restriction at all, so Walt could turn up in every bar the player docked at simultaneously. XLII_IsWasteNotHookMarket/XLII_LockWasteNotHookMarket lock him to whichever market he first appears at - see those classes' own doc comments."
 XLII_waste_not_hook_open,DialogOptionSelected,"$option == XLII_waste_not_hook","FireAll XLII_WasteNotHookOptions","""Captain. Got a minute? I'm not selling anything.""
 
 He sits up to shake your hand.
@@ -3730,9 +3749,10 @@ XLII_waste_not_hook_who,DialogOptionSelected,"$option == waste_not_ask_who","$as
 FireAll XLII_WasteNotHookOptions","""Someone who used to do business with the place, before it went quiet. Noticed before anyone official did. That tends to be how it goes - the people who'd actually notice are rarely the ones anyone asks.""",,
 XLII_waste_not_hook_why,DialogOptionSelected,"$option == waste_not_ask_why","$askedWasteNotWhyOfficial = true 0
 FireAll XLII_WasteNotHookOptions","""Nothing about it reads as urgent on paper. No attack, no treaty broken, no bodies reported - just silence. That's not the kind of thing that gets a fleet diverted. In my experience it's usually worth more attention than that, not less, but that's not how the budget gets decided.""",,
-XLII_waste_not_hook_accept,DialogOptionSelected,"$option == waste_not_accept","XLII_WasteNotSetWaltActive
+XLII_waste_not_hook_accept,DialogOptionSelected,$option == waste_not_accept,"XLII_LockWasteNotHookMarket
+XLII_WasteNotSetWaltActive
 $global.XLII_wasteNotStarted = true
-BeginMission WasteNotMission","""Appreciate it. I'll get you a position - it's out of the way, so it'll take some doing to find. Go take a look. Come back and tell me what you find, good or bad.""","1:backToBar:Return to the bar",
+BeginMission WasteNotMission","""Appreciate it. I'll get you a position - it's out of the way, so it'll take some doing to find. Go take a look. Come back and tell me what you find, good or bad.""",1:backToBar:Return to the bar,
 XLII_waste_not_hook_decline,DialogOptionSelected,"$option == waste_not_decline",,"""Understood. I'll keep asking around. If you change your mind, I'm not hard to find.""","1:backToBar:Return to the bar",
 "#END [WASTE NOT] Hook",,,,,,
 ,,,,,,
@@ -3744,9 +3764,12 @@ XLII_waste_not_colony_arrival_continue,DialogOptionSelected,"$option == waste_no
 
 There's no record on-site of a transport ever docking to take this many people anywhere. Whatever moved them, it didn't come through anything the colony's own systems logged.","1:waste_not_colony_c2:Continue",
 XLII_waste_not_colony_ops_chief,DialogOptionSelected,"$option == waste_not_colony_c2",,"Your ops chief is preparing a report but starts thinking out loud anyway. ""I've gone through what's left of their shipping and arrivals logs twice. There's no departure entry, no requisition for a transport that size, nothing filed with any registry I can cross-check. Someone did this carefully enough that the paperwork doesn't even admit anything happened.""","1:waste_not_colony_c3:Continue","Unnamed vanilla-style 'your ops chief' voice - no portrait. See korrin-companion/longsight build notes."
-XLII_waste_not_colony_korrin,DialogOptionSelected,"$option == waste_not_colony_c3","XLII_Korrin visual","Korrin has joined you and your ops chief in the bridge.
+XLII_waste_not_colony_korrin,DialogOptionSelected,"$option == waste_not_colony_c3
+XLII_Korrin aboard",XLII_Korrin visual,"Korrin has joined you and your ops chief in the bridge.
 
-""Commander."" He nods at you. ""I've seen colonies lost to raiders. To plague, to a bad harvest, to each other. I've never seen one just up and vanish before. Someone wanted this to look like nothing, and they very nearly managed it.""","1:waste_not_colony_c4:Continue",
+""Commander."" He nods at you. ""I've seen colonies lost to raiders. To plague, to a bad harvest, to each other. I've never seen one just up and vanish before. Someone wanted this to look like nothing, and they very nearly managed it.""",1:waste_not_colony_c4:Continue,
+XLII_waste_not_colony_korrin_absent,DialogOptionSelected,$option == waste_not_colony_c3,"$option = waste_not_colony_c4 0
+FireBest DialogOptionSelected",,,Skips Korrin bridge beat if player dismissed him to Ring-Port mid-quest.
 XLII_waste_not_colony_manifest,DialogOptionSelected,"$option == waste_not_colony_c4",,"A duty roster, recovered from a terminal that was still running on backup power - population counts, work assignments, nothing unusual until a column near the end: Reallocation, with a run of names checked against it and a routing code instead of a destination.
 
 It isn't addressed anywhere the colony's own registry recognizes. But the code format isn't unfamiliar - it reads like an internal transfer reference, the kind written for people who already know where it points.","1:waste_not_colony_c5:Continue",
@@ -3760,10 +3783,12 @@ XLII_waste_not_installation_boarding_open,XLII_WasteNotInstallationBoarding,,,"T
 Your marines are there in a moments notice and broadcasting their findings to CIC. Deeper in, the alarms change character - not combat alert anymore, something quieter and more procedural, the sound of a process finishing on schedule regardless of what's shooting at the walls around it.
 
 The holding section is a long corridor of tanks, most of them already dark, fluid draining out through floor grates built for exactly that purpose.","1:waste_not_installation_boarding_c2:Continue",
-XLII_waste_not_installation_boarding_result,DialogOptionSelected,"$option == waste_not_installation_boarding_c2","XLII_ResolveWasteNotInstallation
+XLII_waste_not_installation_boarding_result,DialogOptionSelected,$option == waste_not_installation_boarding_c2,"XLII_ResolveWasteNotInstallation
 XLII_Korrin queue korrin_waste_not_aftermath","Further down the corridor, tanks are still going dark one at a time as the last of the sequence runs its course - nothing left to interrupt by the time anyone reaches them.
 
-No one on the comm says anything on the way back to the ships.","1:waste_not_installation_boarding_close:Leave",
+Near the loading bay, your marines find a cold-storage rack that hadn't finished cycling before the power cut: sealed wetware housings, stamped with Office provisioning codes and still warm. They pull what survives into cargo containers before pulling back to the shuttles.
+
+No one on the comm says anything on the way back to the ships.",1:waste_not_installation_boarding_close:Leave,
 XLII_waste_not_installation_boarding_close,DialogOptionSelected,"$option == waste_not_installation_boarding_close","DismissDialog",,,
 XLII_waste_not_installation_press,DialogOptionSelected,"$option == waste_not_installation_press","XLII_ShowWasteNotPicket waste_not_installation_engage","Running dark gets the fleet close enough for a proper look at what's guarding the place.","1:waste_not_installation_engage:Engage the picket
 2:waste_not_installation_back:Back","Pre-fight preview: XLII_ShowWasteNotPicket renders the seeded picket (same ships as the real fight) and puts a confirmation on Engage, which must stay in this row - options are added before the script runs."
@@ -3802,7 +3827,7 @@ XLII_waste_not_report_open,DialogOptionSelected,"$option == XLII_waste_not_repor
 He doesn't ask for it right away. He waits for you to actually say it.","1:waste_not_report_tell:Tell him what you found",
 XLII_waste_not_report_forced,DialogOptionSelected,"$option == waste_not_report_tell
 $global.XLII_wasteNotOutcome == forced","AddCredits 50000
-$global.XLII_wasteNotComplete = true","He listens, and partway through - the tanks, the ones they didn't reach in time, the ones that made it out - something in his expression goes still in a way that reads more like recognition than shock.
+$global.XLII_wasteNotComplete = true","He listens, and partway through - the tanks, the purge sequence running on schedule, the sealed housings your marines pulled out of the cold rack - something in his expression goes still in a way that reads more like recognition than shock.
 
 ""I've heard rumors shaped like this before. Never anything I could chase down. Never anything with a name attached, let alone proof you could put a hand on.""
 
@@ -3810,7 +3835,19 @@ $global.XLII_wasteNotComplete = true","He listens, and partway through - the tan
 
 ""That's not in the original terms. Call it a bonus for bringing back more than I had any right to ask for. I don't know what you plan to do with what's in your hold. That's not my call to make. Just - be careful who finds out you have it, before you've decided.""
 
-""You went in and came out with proof, when you didn't have to go in at all. I won't forget that part. Good hunting, whatever's next.""","1:backToBar:Return to the bar",
+""You went in and came out with proof, when you didn't have to go in at all. I won't forget that part. Good hunting, whatever's next.""",1:backToBar:Return to the bar,
+XLII_waste_not_report_forced_ext,DialogOptionSelected,"$option == waste_not_report_tell
+$global.XLII_wasteNotOutcome == forced
+$global.extendedMode","AddCredits 15000
+$global.XLII_wasteNotComplete = true","He listens, and partway through - the tanks, the purge sequence running on schedule, the sealed housings your marines pulled out of the cold rack - something in his expression goes still in a way that reads more like recognition than shock.
+
+""I've heard rumors shaped like this before. Never anything I could chase down. Never anything with a name attached, let alone proof you could put a hand on.""
+
+""I can't do much with this alone. No authority, no standing, no court that'll hear a freelancer's word against whoever's running that site. But I can make noise in the right ears, and sometimes noise is worth more than people think - especially with something real behind it, for once.""
+
+""That's not in the original terms. Call it a bonus for bringing back more than I had any right to ask for. I don't know what you plan to do with what's in your hold. That's not my call to make. Just - be careful who finds out you have it, before you've decided.""
+
+""You went in and came out with proof, when you didn't have to go in at all. I won't forget that part. Good hunting, whatever's next.""",1:backToBar:Return to the bar,Extended Mode 30% payout variant.
 XLII_waste_not_report_observed,DialogOptionSelected,"$option == waste_not_report_tell
 $global.XLII_wasteNotOutcome == observed","AddCredits 30000
 $global.XLII_wasteNotComplete = true","He listens without interrupting - the manifest, the routing code, the readings off the installation, the term repeated enough times on an intercepted channel to stop sounding like paperwork.
@@ -3822,6 +3859,18 @@ $global.XLII_wasteNotComplete = true","He listens without interrupting - the man
 ""You did what I asked. Found the truth, brought it back even though it wasn't a good one. That's worth something on its own, whatever happens with it after.""
 
 ""If this goes anywhere, you'll have been the one who actually went and looked, when nobody else would. That's not nothing. For what it's worth - good hunting, whatever's next.""","1:backToBar:Return to the bar",
+XLII_waste_not_report_observed_ext,DialogOptionSelected,"$option == waste_not_report_tell
+$global.XLII_wasteNotOutcome == observed
+$global.extendedMode","AddCredits 9000
+$global.XLII_wasteNotComplete = true","He listens without interrupting - the manifest, the routing code, the readings off the installation, the term repeated enough times on an intercepted channel to stop sounding like paperwork.
+
+""I was afraid it'd be something like that. Not specifically. Just - that shape. Something that only works because nobody with the power to stop it ever has a reason to look.""
+
+""I can't do much with this alone. No authority, no standing, no court that'll hear a freelancer's word against whoever's running that site. But I can make noise in the right ears, and sometimes noise is worth more than people think.""
+
+""You did what I asked. Found the truth, brought it back even though it wasn't a good one. That's worth something on its own, whatever happens with it after.""
+
+""If this goes anywhere, you'll have been the one who actually went and looked, when nobody else would. That's not nothing. For what it's worth - good hunting, whatever's next.""",1:backToBar:Return to the bar,Extended Mode 30% payout variant.
 XLII_waste_not_report_failed,DialogOptionSelected,"$option == waste_not_report_tell
 $global.XLII_wasteNotOutcome == failed","AddCredits 15000
 $global.XLII_wasteNotComplete = true","He listens through all of it - the manifest, the routing code, the fight that didn't go your way, the shutdown sequence that beat you to it either way.
@@ -3831,20 +3880,39 @@ $global.XLII_wasteNotComplete = true","He listens through all of it - the manife
 ""I can't do much with this alone even with proof in hand. Without it, even less. But I believe you, and in my line of work that's not nothing - I'll make what noise I can with what you've told me.""
 
 ""Most people wouldn't have gone back a second time to confirm there was nothing left to find. That counts for something too, even empty-handed. Good hunting, whatever's next.""","1:backToBar:Return to the bar","No AddCredits - unlike the observed/forced branches, there's nothing concrete to pay for here (no evidence recovered), matching the forced branch's own 'I'll pay for a straight answer, doesn't have to be a good one' framing from the hook - this is the floor of that promise, not a reward tier."
+XLII_waste_not_report_failed_ext,DialogOptionSelected,"$option == waste_not_report_tell
+$global.XLII_wasteNotOutcome == failed
+$global.extendedMode","AddCredits 4500
+$global.XLII_wasteNotComplete = true","He listens through all of it - the manifest, the routing code, the fight that didn't go your way, the shutdown sequence that beat you to it either way.
+
+""You went in and it still cost you the evidence. That's not failure, that's just what it costs to go up against something that's already decided losing the record is cheaper than losing the argument.""
+
+""I can't do much with this alone even with proof in hand. Without it, even less. But I believe you, and in my line of work that's not nothing - I'll make what noise I can with what you've told me.""
+
+""Most people wouldn't have gone back a second time to confirm there was nothing left to find. That counts for something too, even empty-handed. Good hunting, whatever's next.""",1:backToBar:Return to the bar,Extended Mode 30% payout variant.
 "#END [WASTE NOT] Report Back",,,,,,
 ,,,,,,
 # [WASTE NOT] August Aftermath,,,,,,
 XLII_admiral_main_wastenot_opt,XLII_AdmiralMainMenu,"$tag:XLII_fleet_admiral_emil
 $global.XLII_wasteNotComplete
-!$global.XLII_augustWasteNotDone",,,"2:XLII_wn_august:About that installation","One-time follow-up to Waste Not. Monroe is always known by now: Waste Not needs the nanoforge quest, which needs the Office vetting."
+!$global.XLII_augustWasteNotDone
+$global.XLII_wasteNotOutcome != failed",,,2:XLII_wn_august:About that installation,"One-time follow-up to Waste Not. Monroe is always known by now: Waste Not needs the nanoforge quest, which needs the Office vetting."
 XLII_wn_august_open,DialogOptionSelected,"$option == XLII_wn_august
 $tag:XLII_fleet_admiral_emil",,"""Commander?""
 
 The silhouette doesn't move, a pause, measured to the half-second.
 
 ""Ask your question.""","1:XLII_wn_august_accuse:Your people are growing cores out of colonists. Did you sign off on it?
+2:return_to_main_menu:Nothing. Forget I asked",No flag set here - backing out leaves the topic open for another visit.
+XLII_wn_august_open_forced,DialogOptionSelected,"$option == XLII_wn_august
+$tag:XLII_fleet_admiral_emil
+$global.XLII_wasteNotOutcome == forced",,"""Commander?""
+
+The silhouette doesn't move, a pause, measured to the half-second.
+
+""Ask your question.""","1:XLII_wn_august_accuse:Your people are growing cores out of colonists. Did you sign off on it?
 2:XLII_wn_august_ask:Those cores work. I want more of them
-3:return_to_main_menu:Nothing. Forget I asked","No flag set here - backing out leaves the topic open for another visit."
+3:return_to_main_menu:Nothing. Forget I asked",Forced Waste Not variant offering the core request option (only path that grants AuxCog Cores)
 XLII_wn_august_accuse,DialogOptionSelected,"$option == XLII_wn_august_accuse
 $tag:XLII_fleet_admiral_emil","$global.XLII_augustWasteNotDone = true","""No."" Flat, immediate. ""I did not order it. I did not approve it. Until now, I did not know that installation existed.""
 
@@ -3890,18 +3958,17 @@ XLII_korrin_c_tour_nudge_opt_later,XLII_KorrinCTourNudgeOptions,,,,"100:korrin_d
 XLII_korrin_a_tour_nudge_in,DialogOptionSelected,"$option == korrin_tour_nudge_in","XLII_Korrin topicDone
 XLII_Korrin rep 0.03
 BeginMission ShapesOfOldMission","""Good."" He's already annotating the slate before you've finished agreeing. ""I'll flag what we find as it comes in. Let's try not to die in the process - that would complicate my notes."" He beams a soft smile up at you.","1:korrin_done:Leave it there","This session: moved BeginMission ShapesOfOldMission here from XLII_nanoforge_deliver_success. The mission now starts when the player agrees to Korrin's plan, not automatically at the forge handoff - see notes on that row."
-XLII_korrin_a_tour_nudge_why,DialogOptionSelected,"$option == korrin_tour_nudge_why","XLII_Korrin topicDone
+XLII_korrin_a_tour_nudge_why,DialogOptionSelected,$option == korrin_tour_nudge_why,"XLII_Korrin topicDone
 XLII_Korrin rep 0.02
 BeginMission ShapesOfOldMission","""Yes. Though I don't know what will have what I'm looking for yet - and I've been wrong about that before.""
 
 A short pause, more calculation than hesitation.
 
-""A lot of bad answers narrow it down faster than good one.""","1:korrin_done:Leave it there","This session: also fires BeginMission ShapesOfOldMission (same as XLII_korrin_a_tour_nudge_in). Both branches call XLII_Korrin topicDone, which permanently retires this one-shot topic (KorrinTopicQueue.markDelivered) - only 'Not now' (korrin_defer) leaves it re-drawable, so the mission must start from every terminal branch or asking 'why' first would soft-lock it."
+""A lot of bad answers narrow it down faster than a good one.""",1:korrin_done:Leave it there,"This session: also fires BeginMission ShapesOfOldMission (same as XLII_korrin_a_tour_nudge_in). Both branches call XLII_Korrin topicDone, which permanently retires this one-shot topic (KorrinTopicQueue.markDelivered) - only 'Not now' (korrin_defer) leaves it re-drawable, so the mission must start from every terminal branch or asking 'why' first would soft-lock it."
 "#END [SHAPES OF OLD] Tour Nudge",,,,,,
 ,,,,,,
 # [SHAPES OF OLD] Tour Stops,,,,,,
-XLII_korrin_c_tour_remnant,XLII_KorrinComment,"XLII_Korrin topicIs korrin_tour_remnant","$global.XLII_tour_remnant_heard = true
-XLII_Korrin visual
+XLII_korrin_c_tour_remnant,XLII_KorrinComment,XLII_Korrin topicIs korrin_tour_remnant,"XLII_Korrin visual
 FireAll XLII_KorrinCTourRemnantOptions","Elias is running a salvage tally off the wreckage, scanner in hand.
 
 ""So this is what 'salvage rights' actually means."" He doesn't look up from the readout. ""I've read the requisition forms from our Expeditionary Forces a few times. Nobody ever writes 'purged automated fleet' on them.""
@@ -3910,18 +3977,19 @@ He keeps scrolling. ""The Alliance harvested this exact class during the war. I 
 XLII_korrin_c_tour_remnant_opt_did,XLII_KorrinCTourRemnantOptions,,,,"10:korrin_tour_remnant_did:I did",
 XLII_korrin_c_tour_remnant_opt_didnt,XLII_KorrinCTourRemnantOptions,,,,"11:korrin_tour_remnant_didnt:I didn't",
 XLII_korrin_c_tour_remnant_opt_later,XLII_KorrinCTourRemnantOptions,,,,"100:korrin_defer:Not now",
-XLII_korrin_a_tour_remnant_did,DialogOptionSelected,"$option == korrin_tour_remnant_did","XLII_Korrin rep 0.04
+XLII_korrin_a_tour_remnant_did,DialogOptionSelected,$option == korrin_tour_remnant_did,"$global.XLII_tour_remnant_heard = true
+XLII_Korrin rep 0.04
 AddRemoveAnyItem SPECIAL modspec XLII_derelict_ecm_relay 1","""That doesn't really surprise me. You've got a good eye, better than mine, apparently."" He gives an ever so brief chuckle.
 
 He pulls a component off the wreck himself, his hands doing the work rather than his mouth.
 
-""Yours, if you can use it. Whatever Acquisitions would have called it, I promise this is shorter."" He hands it over without ceremony.","1:korrin_tour_close:Leave it there","Grants Derelict ECM Suite modspec (AddRemoveAnyItem SPECIAL modspec XLII_derelict_ecm_relay) - right-click the item in cargo to learn the hull mod."
-XLII_korrin_a_tour_remnant_didnt,DialogOptionSelected,"$option == korrin_tour_remnant_didnt","XLII_Korrin rep 0.04
+""Yours, if you can use it. Whatever Acquisitions would have called it, I promise this is shorter."" He hands it over without ceremony.",1:korrin_tour_close:Leave it there,Grants Derelict ECM Suite modspec (AddRemoveAnyItem SPECIAL modspec XLII_derelict_ecm_relay) - right-click the item in cargo to learn the hull mod.
+XLII_korrin_a_tour_remnant_didnt,DialogOptionSelected,$option == korrin_tour_remnant_didnt,"$global.XLII_tour_remnant_heard = true
+XLII_Korrin rep 0.04
 AddRemoveAnyItem SPECIAL modspec XLII_derelict_ecm_relay 1","""I don't think many people do. It's certainly not on the recruitment posters.""
 
-He pulls a component off the wreck himself, hands doing the work rather than his mouth. ""Yours, if you can use it. Whatever Acquisitions would have called it, I promise this is shorter."" He hands it over without ceremony.","1:korrin_tour_close:Leave it there","Grants Derelict ECM Suite modspec (AddRemoveAnyItem SPECIAL modspec XLII_derelict_ecm_relay) - right-click the item in cargo to learn the hull mod."
-XLII_korrin_c_tour_omega,XLII_KorrinComment,"XLII_Korrin topicIs korrin_tour_omega","$global.XLII_tour_omega_heard = true
-XLII_Korrin visual
+He pulls a component off the wreck himself, hands doing the work rather than his mouth. ""Yours, if you can use it. Whatever Acquisitions would have called it, I promise this is shorter."" He hands it over without ceremony.",1:korrin_tour_close:Leave it there,Grants Derelict ECM Suite modspec (AddRemoveAnyItem SPECIAL modspec XLII_derelict_ecm_relay) - right-click the item in cargo to learn the hull mod.
+XLII_korrin_c_tour_omega,XLII_KorrinComment,XLII_Korrin topicIs korrin_tour_omega,"XLII_Korrin visual
 FireAll XLII_KorrinCTourOmegaOptions","""The Omega..."" He looks back at the wreck.
 
 ""Not saying it's the same shape as what's under Kori."" He says it anyway, the specific way of a man who's decided to say the thing right after disclaiming it. ""However, I've started noticing when something acts like it's answering to someone. Does it ever bother you how much of what we fly runs on 'we're not sure why it works'?""",,"Sector-tour stop (Omega) - the load-bearing one for the Longsight parallel. Built on the real, established fact that the Remnants regard the Omega as something like a deity. Do not let this land as a stated conclusion - he disclaims the comparison in the same breath he makes it, per his character bible's rule against confessing conclusions. Grounded in Elias's prior knowledge (a Remnant intelligence file), not a directly-witnessed picket-deference moment in this specific fight - corrected after live testing found Omega is reachable as a solo bounty target with no Remnant fleet anywhere nearby, which the original 'picket didn't engage' framing assumed. Do not reintroduce a specific-encounter framing without checking for a Remnant fleet actually present in the battle first."
@@ -3929,20 +3997,22 @@ XLII_korrin_c_tour_omega_opt_answers,XLII_KorrinCTourOmegaOptions,,,,"10:korrin_
 XLII_korrin_c_tour_omega_opt_speculate,XLII_KorrinCTourOmegaOptions,,,,"11:korrin_tour_omega_speculate:Rather not speculate",
 XLII_korrin_c_tour_omega_opt_what,XLII_KorrinCTourOmegaOptions,,,,"12:korrin_tour_omega_what:What do you think the Omega are?",
 XLII_korrin_c_tour_omega_opt_later,XLII_KorrinCTourOmegaOptions,,,,"100:korrin_defer:Not now",
-XLII_korrin_a_tour_omega_answers,DialogOptionSelected,"$option == korrin_tour_omega_answers","XLII_Korrin rep 0.05
+XLII_korrin_a_tour_omega_answers,DialogOptionSelected,$option == korrin_tour_omega_answers,"$global.XLII_tour_omega_heard = true
+XLII_Korrin rep 0.05
 AddRemoveAnyItem SPECIAL modspec XLII_entropic_field 1","""I don't know..."" Flat, no theater in it. ""But I can't shake the feeling there is a connection.""
 
-He extracts something from the wreck himself. ""Whatever this is, don't ask me how it works. I don't think the engineers who'll install it know either."" He hands it over.","1:korrin_tour_close:Leave it there","Grants Entropic Field modspec (AddRemoveAnyItem SPECIAL modspec XLII_entropic_field) - right-click the item in cargo to learn the hull mod."
-XLII_korrin_a_tour_omega_speculate,DialogOptionSelected,"$option == korrin_tour_omega_speculate","XLII_Korrin rep 0.03
+He extracts something from the wreck himself. ""Whatever this is, don't ask me how it works. I don't think the engineers who'll install it know either."" He hands it over.",1:korrin_tour_close:Leave it there,Grants Entropic Field modspec (AddRemoveAnyItem SPECIAL modspec XLII_entropic_field) - right-click the item in cargo to learn the hull mod.
+XLII_korrin_a_tour_omega_speculate,DialogOptionSelected,$option == korrin_tour_omega_speculate,"$global.XLII_tour_omega_heard = true
+XLII_Korrin rep 0.03
 AddRemoveAnyItem SPECIAL modspec XLII_entropic_field 1","""Neither would I, if I could help it."" A short, humorless laugh - the flat joke format failing him for once, and he seems to notice it failed. ""Anyway...""
 
-He extracts something from the wreck himself. ""Whatever this is, don't ask me how it works. I don't think the engineers who'll install it know either."" He hands it over.","1:korrin_tour_close:Leave it there","Grants Entropic Field modspec (AddRemoveAnyItem SPECIAL modspec XLII_entropic_field) - right-click the item in cargo to learn the hull mod."
-XLII_korrin_a_tour_omega_what,DialogOptionSelected,"$option == korrin_tour_omega_what","XLII_Korrin rep 0.05
+He extracts something from the wreck himself. ""Whatever this is, don't ask me how it works. I don't think the engineers who'll install it know either."" He hands it over.",1:korrin_tour_close:Leave it there,Grants Entropic Field modspec (AddRemoveAnyItem SPECIAL modspec XLII_entropic_field) - right-click the item in cargo to learn the hull mod.
+XLII_korrin_a_tour_omega_what,DialogOptionSelected,$option == korrin_tour_omega_what,"$global.XLII_tour_omega_heard = true
+XLII_Korrin rep 0.05
 AddRemoveAnyItem SPECIAL modspec XLII_entropic_field 1","""No idea. Nobody does, officially."" A shrug, the practiced kind. ""Probably the most honest thing anyone in the Persean Sector has said in cycles.""
 
-He extracts something from the wreck himself. ""Whatever this is, don't ask me how it works. I don't think the engineers who'll install it know either."" He hands it over.","1:korrin_tour_close:Leave it there","Grants Entropic Field modspec (AddRemoveAnyItem SPECIAL modspec XLII_entropic_field) - right-click the item in cargo to learn the hull mod."
-XLII_korrin_c_tour_threat,XLII_KorrinComment,"XLII_Korrin topicIs korrin_tour_threat","$global.XLII_tour_threat_heard = true
-XLII_Korrin visual
+He extracts something from the wreck himself. ""Whatever this is, don't ask me how it works. I don't think the engineers who'll install it know either."" He hands it over.",1:korrin_tour_close:Leave it there,Grants Entropic Field modspec (AddRemoveAnyItem SPECIAL modspec XLII_entropic_field) - right-click the item in cargo to learn the hull mod.
+XLII_korrin_c_tour_threat,XLII_KorrinComment,XLII_Korrin topicIs korrin_tour_threat,"XLII_Korrin visual
 FireAll XLII_KorrinCTourThreatOptions","""Whatever that was, it was there before the sensors flagged it. It chose the moment it wanted to be found."" He says it without the usual dry framing.
 
 ""I keep doing the arithmetic on how long it's been out here, and I don't like any of the answers.""
@@ -3954,21 +4024,23 @@ XLII_korrin_c_tour_threat_opt_alright,XLII_KorrinCTourThreatOptions,,,,"10:korri
 XLII_korrin_c_tour_threat_opt_over,XLII_KorrinCTourThreatOptions,,,,"11:korrin_tour_threat_over:Well the fight's already over",
 XLII_korrin_c_tour_threat_opt_silent,XLII_KorrinCTourThreatOptions,,,,"12:korrin_tour_threat_silent:Say nothing, let him work it out",
 XLII_korrin_c_tour_threat_opt_later,XLII_KorrinCTourThreatOptions,,,,"100:korrin_defer:Not now",
-XLII_korrin_a_tour_threat_alright,DialogOptionSelected,"$option == korrin_tour_threat_alright","XLII_Korrin rep 0.04
+XLII_korrin_a_tour_threat_alright,DialogOptionSelected,$option == korrin_tour_threat_alright,"$global.XLII_tour_threat_heard = true
+XLII_Korrin rep 0.04
 AddRemoveAnyItem SPECIAL modspec XLII_reclamation_plating 1","""Yeah."" He blurts out, too fast, and he seems to hear it. ""Give me a minute. It'll be funny eventually. I'm just not there yet.""
 
-He sets the sensor log down, deliberately. ""Whatever it was, some of it's ours now."" A flatter attempt at the joke than usual, but he tries. ""Turnabout, I suppose.""","1:korrin_tour_close:Leave it there","Grants Reclamation Plating modspec (AddRemoveAnyItem SPECIAL modspec XLII_reclamation_plating) - right-click the item in cargo to learn the hull mod."
-XLII_korrin_a_tour_threat_over,DialogOptionSelected,"$option == korrin_tour_threat_over","XLII_Korrin rep 0.03
+He sets the sensor log down, deliberately. ""Whatever it was, some of it's ours now."" A flatter attempt at the joke than usual, but he tries. ""Turnabout, I suppose.""",1:korrin_tour_close:Leave it there,Grants Reclamation Plating modspec (AddRemoveAnyItem SPECIAL modspec XLII_reclamation_plating) - right-click the item in cargo to learn the hull mod.
+XLII_korrin_a_tour_threat_over,DialogOptionSelected,$option == korrin_tour_threat_over,"$global.XLII_tour_threat_heard = true
+XLII_Korrin rep 0.03
 AddRemoveAnyItem SPECIAL modspec XLII_reclamation_plating 1","""That's not actually reassuring, but I appreciate the effort."" A short laugh, more relief than humor.
 
-He sets the sensor log down, deliberately. ""Whatever it was, some of it's ours now."" A flatter attempt at the joke than usual, but he tries. ""Turnabout, I suppose.""","1:korrin_tour_close:Leave it there","Grants Reclamation Plating modspec (AddRemoveAnyItem SPECIAL modspec XLII_reclamation_plating) - right-click the item in cargo to learn the hull mod."
-XLII_korrin_a_tour_threat_silent,DialogOptionSelected,"$option == korrin_tour_threat_silent","XLII_Korrin rep 0.05
+He sets the sensor log down, deliberately. ""Whatever it was, some of it's ours now."" A flatter attempt at the joke than usual, but he tries. ""Turnabout, I suppose.""",1:korrin_tour_close:Leave it there,Grants Reclamation Plating modspec (AddRemoveAnyItem SPECIAL modspec XLII_reclamation_plating) - right-click the item in cargo to learn the hull mod.
+XLII_korrin_a_tour_threat_silent,DialogOptionSelected,$option == korrin_tour_threat_silent,"$global.XLII_tour_threat_heard = true
+XLII_Korrin rep 0.05
 AddRemoveAnyItem SPECIAL modspec XLII_reclamation_plating 1","He doesn't fill the silence either, for once. Just keeps checking a readout that already came back clean.
 
-He sets the sensor log down, deliberately. ""Whatever it was, some of it's ours now."" A flatter attempt at the joke than usual, but he tries. ""Turnabout, I suppose.""","1:korrin_tour_close:Leave it there","Grants Reclamation Plating modspec (AddRemoveAnyItem SPECIAL modspec XLII_reclamation_plating) - right-click the item in cargo to learn the hull mod."
-XLII_korrin_c_tour_dweller,XLII_KorrinComment,"XLII_Korrin topicIs korrin_tour_dweller","$global.XLII_tour_dweller_heard = true
-XLII_Korrin visual
-FireAll XLII_KorrinCTourDwellerOptions","""That's was rally a fleet, and I don't think 'creature' is right either."" He watches the readout fade rather than the debris itself. ""Have you got a name for this yet? Because I don't.""
+He sets the sensor log down, deliberately. ""Whatever it was, some of it's ours now."" A flatter attempt at the joke than usual, but he tries. ""Turnabout, I suppose.""",1:korrin_tour_close:Leave it there,Grants Reclamation Plating modspec (AddRemoveAnyItem SPECIAL modspec XLII_reclamation_plating) - right-click the item in cargo to learn the hull mod.
+XLII_korrin_c_tour_dweller,XLII_KorrinComment,XLII_Korrin topicIs korrin_tour_dweller,"XLII_Korrin visual
+FireAll XLII_KorrinCTourDwellerOptions","""That wasn't really a fleet, and I don't think 'creature' is right either."" He watches the readout fade rather than the debris itself. ""Have you got a name for this yet? Because I don't.""
 
 He starts to say something else, then doesn't. He's already closing the readout instead.
 
@@ -3976,23 +4048,29 @@ He starts to say something else, then doesn't. He's already closing the readout 
 XLII_korrin_c_tour_dweller_opt_mean,XLII_KorrinCTourDwellerOptions,,,,"10:korrin_tour_dweller_mean:Ask what he means",
 XLII_korrin_c_tour_dweller_opt_hint,XLII_KorrinCTourDwellerOptions,,,,"11:korrin_tour_dweller_hint:Take the hint and change the subject",
 XLII_korrin_c_tour_dweller_opt_later,XLII_KorrinCTourDwellerOptions,,,,"100:korrin_defer:Not now",
-XLII_korrin_a_tour_dweller_mean,DialogOptionSelected,"$option == korrin_tour_dweller_mean","XLII_Korrin rep 0.03
+XLII_korrin_a_tour_dweller_mean,DialogOptionSelected,$option == korrin_tour_dweller_mean,"$global.XLII_tour_dweller_heard = true
+XLII_Korrin rep 0.03
 AddRemoveAnyItem SPECIAL modspec XLII_shrouded_veil 1","""Nothing I can put a sentence around."" Not a dodge - he doesn't have the theory, and he isn't going to invent one. ""It's a feeling. I'd rather not build an argument out of a feeling.""
 
-He's already moving on to the next thing on the manifest as he hands something over.","1:korrin_tour_close:Leave it there","Grants Shrouded Veil modspec (AddRemoveAnyItem SPECIAL modspec XLII_shrouded_veil) - right-click the item in cargo to learn the hull mod."
-XLII_korrin_a_tour_dweller_hint,DialogOptionSelected,"$option == korrin_tour_dweller_hint","XLII_Korrin rep 0.04
+He's already moving on to the next thing on the manifest as he hands something over.",1:korrin_tour_close:Leave it there,Grants Shrouded Veil modspec (AddRemoveAnyItem SPECIAL modspec XLII_shrouded_veil) - right-click the item in cargo to learn the hull mod.
+XLII_korrin_a_tour_dweller_hint,DialogOptionSelected,$option == korrin_tour_dweller_hint,"$global.XLII_tour_dweller_heard = true
+XLII_Korrin rep 0.04
 AddRemoveAnyItem SPECIAL modspec XLII_shrouded_veil 1","He seems lost in thought. But after a moment he gives a genuine smile.
 
-He's already moving on to the next thing on the manifest as he hands something over.","1:korrin_tour_close:Leave it there","Grants Shrouded Veil modspec (AddRemoveAnyItem SPECIAL modspec XLII_shrouded_veil) - right-click the item in cargo to learn the hull mod."
+He's already moving on to the next thing on the manifest as he hands something over.",1:korrin_tour_close:Leave it there,Grants Shrouded Veil modspec (AddRemoveAnyItem SPECIAL modspec XLII_shrouded_veil) - right-click the item in cargo to learn the hull mod.
 "#END [SHAPES OF OLD] Tour Stops",,,,,,
 ,,,,,,
 # [SHAPES OF OLD] Tour Close,,,,,,
 XLII_korrin_tour_close_sel,DialogOptionSelected,"$option == korrin_tour_close","XLII_Korrin topicDone
 FireBest XLII_KorrinTourCloseBranch",,,"Shared close hop for all four sector-tour stop topics - marks the topic delivered, then hands off to a trigger with no text of its own so the last-stop check below resolves against current memory, not stale context (see rules-csv SKILL.md's execution-order note)."
-XLII_korrin_tour_close_notlast,XLII_KorrinTourCloseBranch,"$global.XLII_tourStopsComplete < 4","XLII_Korrin menu",,,"Not yet the fourth stop - same convention every other Korrin topic uses, straight back to the Talk menu."
-XLII_korrin_tour_close_last,XLII_KorrinTourCloseBranch,"$global.XLII_tourStopsComplete >= 4",,"""Four eldritch horrors, and we only found them because we went looking."" He doesn't reach for the joke this time.
+XLII_korrin_tour_close_notlast,XLII_KorrinTourCloseBranch,,XLII_Korrin menu,,,"Not yet the fourth stop - same convention every other Korrin topic uses, straight back to the Talk menu."
+XLII_korrin_tour_close_last,XLII_KorrinTourCloseBranch,"$global.XLII_tour_remnant_heard
+$global.XLII_tour_omega_heard
+$global.XLII_tour_threat_heard
+$global.XLII_tour_dweller_heard
+!$global.XLII_tourCapstonePlayed",$global.XLII_tourCapstonePlayed = true,"""Four eldritch horrors, and we only found them because we went looking."" He doesn't reach for the joke this time.
 
-""I'd like to go back to Kori now, if that's still on the table."" Not quite a question. ""I want to see the one nobody had to leave the system to find.""","1:korrin_done:Understood","Fourth and final stop, whichever site it turns out to be. Feeds directly into XLII_korrin_opt_archive_hint, which is already gated on this same tourStopsComplete >= 4 - returning to the Talk menu via the shared korrin_done handler is what actually surfaces that option now that the gate is satisfied."
+""I'd like to go back to Kori now, if that's still on the table."" Not quite a question. ""I want to see the one nobody had to leave the system to find.""",1:korrin_done:Understood,"Fourth and final stop, whichever site it turns out to be. Feeds directly into XLII_korrin_opt_archive_hint, which is already gated on this same tourStopsComplete >= 4 - returning to the Talk menu via the shared korrin_done handler is what actually surfaces that option now that the gate is satisfied."
 "#END [SHAPES OF OLD] Tour Close",,,,,,
 ,,,,,,
 # [SHAPES OF OLD] Archive Hint,,,,,,
@@ -4003,7 +4081,8 @@ $global.XLII_tour_remnant_heard
 $global.XLII_tour_omega_heard
 $global.XLII_tour_threat_heard
 $global.XLII_tour_dweller_heard
-!$global.XLII_koriInfiltrationOffered","XLII_KorrinOptions archiveHint",,,"Fixed row, not part of the topic draw - mirrors XLII_korrin_opt_gift's pattern. Continues the unwritten Domain-tech thread (korrin_entity_derelict_survey_ship) into the investigation arc scoped in work/outline/main-story-endings.md's ""0. The investigation arc"". Disappears once he offers (XLII_koriInfiltrationOffered), whether or not the player ever runs the op. Gated on all four $global.XLII_tour_<site>_heard flags (author request, this session, tightened from the original $global.XLII_tourStopsComplete >= 4) - the raw stop counter increments the instant XLII_SectorTourListener.reportBattleOccurred() sees a win, which can race ahead of the player ever actually opening the matching korrin_tour_<site> backlog comment (backlog options are pruned/budgeted per draw, per korrin-companion.md, so all four winning in quick succession doesn't guarantee all four get drawn on the very next Talk visit). That let this option appear before the player had ""heard the rest of what I wanted to say, back at the last stop"" (see XLII_korrin_archive_hint_open's text), which the counter-only gate couldn't actually guarantee. The four *_heard flags are set in each site's own XLII_korrin_c_tour_<site> row (fired the moment that topic's text is actually shown, not merely queued), so all four being true means the player has genuinely seen every reaction, not just won every fight. This still makes the archive dig a hard gate behind the tour, not an alternative to it - author direction, superseding this row's own prior no-prerequisite state. Highlighted (this session) via XLII_KorrinOptions archiveHint, which adds the option pre-colored (Misc.getHighlightColor()) at add-time - the option no longer lives in this row's own options column. A first attempt used a declarative options-column entry plus a same-row SetOptionColor script call (the same pattern vanilla uses for its own dev-mode gray options); confirmed in play that it did not actually render highlighted on Korrin's own Talk dialog, root cause not confirmed (that dialog's fleet-backed InteractionDialogAPI has other confirmed API quirks - see korrin-companion.md's ""Reaching Korrin from inside a dialog""). Switched to the same add-time-colored mechanism XLII_KorrinOptions.addBacklogOptions already uses successfully in this exact dialog."
+!$global.XLII_koriInfiltrationOffered
+$global.XLII_wasteNotComplete",XLII_KorrinOptions archiveHint,,,"Fixed row, not part of the topic draw - mirrors XLII_korrin_opt_gift's pattern. Continues the unwritten Domain-tech thread (korrin_entity_derelict_survey_ship) into the investigation arc scoped in work/outline/main-story-endings.md's ""0. The investigation arc"". Disappears once he offers (XLII_koriInfiltrationOffered), whether or not the player ever runs the op. Gated on all four $global.XLII_tour_<site>_heard flags (author request, this session, tightened from the original $global.XLII_tourStopsComplete >= 4) - the raw stop counter increments the instant XLII_SectorTourListener.reportBattleOccurred() sees a win, which can race ahead of the player ever actually opening the matching korrin_tour_<site> backlog comment (backlog options are pruned/budgeted per draw, per korrin-companion.md, so all four winning in quick succession doesn't guarantee all four get drawn on the very next Talk visit). That let this option appear before the player had ""heard the rest of what I wanted to say, back at the last stop"" (see XLII_korrin_archive_hint_open's text), which the counter-only gate couldn't actually guarantee. The four *_heard flags are set in each site's own XLII_korrin_c_tour_<site> row (fired the moment that topic's text is actually shown, not merely queued), so all four being true means the player has genuinely seen every reaction, not just won every fight. This still makes the archive dig a hard gate behind the tour, not an alternative to it - author direction, superseding this row's own prior no-prerequisite state. Highlighted (this session) via XLII_KorrinOptions archiveHint, which adds the option pre-colored (Misc.getHighlightColor()) at add-time - the option no longer lives in this row's own options column. A first attempt used a declarative options-column entry plus a same-row SetOptionColor script call (the same pattern vanilla uses for its own dev-mode gray options); confirmed in play that it did not actually render highlighted on Korrin's own Talk dialog, root cause not confirmed (that dialog's fleet-backed InteractionDialogAPI has other confirmed API quirks - see korrin-companion.md's ""Reaching Korrin from inside a dialog""). Switched to the same add-time-colored mechanism XLII_KorrinOptions.addBacklogOptions already uses successfully in this exact dialog."
 XLII_korrin_archive_hint_open,DialogOptionSelected,"$option == korrin_archive_hint_open","XLII_Korrin visual","He sets the slate down before you finish sitting.
 
 ""You heard the rest of what I wanted to say, back at the last stop.""
@@ -4017,8 +4096,9 @@ XLII_korrin_archive_hint_open,DialogOptionSelected,"$option == korrin_archive_hi
 3:korrin_done:Not yet","Opening line revised (this session) to acknowledge the sector-tour capstone (XLII_korrin_tour_close_last) that now always immediately precedes this option becoming available. Gated (later session) on all four $global.XLII_tour_<site>_heard flags rather than the raw $global.XLII_tourStopsComplete >= 4 counter, so 'you heard the rest of what I wanted to say' above is actually guaranteed true, not just likely - see XLII_korrin_opt_archive_hint's own notes for why the counter alone couldn't guarantee it. Still avoids reading as a second, disconnected proposal right after he already said he wanted to do this."
 XLII_korrin_archive_hint_why,DialogOptionSelected,"$option == archive_hint_why",,"""Because if I'm wrong about what's down there, I'd rather it be my mistake than an order he gave. And if I'm right, he already knows, and I don't especially want to find out what that means about him.""","1:archive_hint_go:Let's do it
 2:korrin_done:Not yet",
-XLII_korrin_archive_hint_go,DialogOptionSelected,"$option == archive_hint_go","$global.XLII_koriInfiltrationOffered = true
-XLII_Korrin rep 0.03","""Understood,"" he says, already reaching for the manifest again. ""Get us to Kori. I'll find the window once we're there - I'm not doing this without you watching my back.""","1:korrin_archive_hint_close:Understood",
+XLII_korrin_archive_hint_go,DialogOptionSelected,$option == archive_hint_go,"$global.XLII_koriInfiltrationOffered = true
+XLII_Korrin rep 0.03
+Call $XLII_shapesOfOld_missionRef updateStage","""Understood,"" he says, already reaching for the manifest again. ""Get us to Kori. I'll find the window once we're there - I'm not doing this without you watching my back.""",1:korrin_archive_hint_close:Understood,
 XLII_korrin_archive_hint_close,DialogOptionSelected,"$option == korrin_archive_hint_close","DismissDialog",,,
 "#END [SHAPES OF OLD] Archive Hint",,,,,,
 ,,,,,,
@@ -4036,9 +4116,9 @@ $global.XLII_koriInfiltrationOutcome == caught","XLII_Korrin visual
 XLII_Korrin topicDone
 XLII_Korrin rep 0.02","He's quieter than usual once the ship is properly underway again - the kind of quiet that means he's still doing arithmetic he doesn't like the answer to.
 
-""Something logged the door on the way out,"" he says. ""I don't know how much of a problem that is yet. I'd rather tell you now than have you hear it from August first.""
+""Something logged the door on the way out,"" he says. ""Not August's people - whoever's still pulling feeds out of CENTCOM's lower grid. I don't know how much of a problem that is yet, or who's going to read it now, but I'd rather tell you plainly than let it sit.""
 
-""For what it's worth - I'd do it again. I haven't worked out what that says about either of us.""","1:korrin_infil_debrief_close:Understood","Rewritten (author request, this session, same fix as XLII_korrin_c_infil_debrief_clean): ""he is quieter than usual when he finds you"" implied he'd been off on his own and rejoined the player afterward - a holdover from the standalone-infiltration era, and now flatly contradicted by XLII_KoriStrike's chamber scene (showChamberOrb()/showChamberCouncil()), which puts him physically alongside the player for the entire encounter with the sphere. Reworded to place the quiet after the fact, once they're both back aboard ship, rather than implying a separate return."
+""For what it's worth - I'd do it again. I haven't worked out what that says about either of us.""",1:korrin_infil_debrief_close:Understood,"Rewritten (author request, this session, same fix as XLII_korrin_c_infil_debrief_clean): ""he is quieter than usual when he finds you"" implied he'd been off on his own and rejoined the player afterward - a holdover from the standalone-infiltration era, and now flatly contradicted by XLII_KoriStrike's chamber scene (showChamberOrb()/showChamberCouncil()), which puts him physically alongside the player for the entire encounter with the sphere. Reworded to place the quiet after the fact, once they're both back aboard ship, rather than implying a separate return."
 XLII_korrin_infil_debrief_close,DialogOptionSelected,"$option == korrin_infil_debrief_close","DismissDialog",,,
 "#END [SHAPES OF OLD] Infiltration Debrief",,,,,,
 ,,,,,,
@@ -4057,6 +4137,7 @@ XLII_Korrin menu","(dev) sector tour marked complete - four topics queued.",,"Ha
 XLII_kori_longsight_warning_dock,MarketPostDock,"XLII_IsAtKori
 $global.XLII_koriInfiltrationOffered
 !$global.XLII_longsightContactDone score:50","$global.XLII_koriInvestigationRaised = true
+Call $XLII_shapesOfOld_missionRef updateStage
 BeginMission LongsightQuestMission
 XLII_BeginLongsightContact",,,"Restructure (this session): replaces the old XLII_admiral_main_longsight_signal_investigated_opt/XLII_longsight_signal_open/_fire comms chain with August entirely - see work/outline/main-story-endings.md's ""The shape"" and section 3's ""The warning."" Longsight now makes contact automatically the instant the player docks at Kori with Elias's lead in hand, no menu click and no conversation with August required first. Sets $global.XLII_koriInvestigationRaised (unchanged semantics - still what closes out ShapesOfOldMission) and creates LongsightQuestMission here instead of at a menu option. XLII_BeginLongsightContact swaps the current dock dialog into XLII_LongsightContactDialog in place. score:50 is defensive, not currently load-bearing: the existing Kori Arrival MarketPostDock rows above (XLII_kori_arrival_check_granted/_bypass) are already satisfied-and-inert by this point in a normal playthrough (gated on !fafnirKoriArrivalDone), so there's no real collision today, but MarketPostDock is FireBest (single winner, not fire-all) - any future new MarketPostDock row at Kori should be scored deliberately against this one rather than colliding silently."
 ,,,,,,
@@ -4108,10 +4189,13 @@ FireBest DialogOptionSelected","August doesn't get to finish the sentence. The c
 XLII_longsight_to_august_standdown_sel,DialogOptionSelected,"$option == longsightToAugustStandDown","HideSecondPerson
 $option = longsightWalkAway
 FireBest DialogOptionSelected","The channel closes clean - there is nothing left to argue, and he doesn't try to fill the silence that follows.",,"Added alongside XLII_longsight_to_august_commit_sel (author request, later session) - gives this detour a genuine second outcome instead of only funneling into the destroy chain. Same HideSecondPerson + $option-reassignment + FireBest DialogOptionSelected shape as the commit row, but reassigns to longsightWalkAway instead of longsightContinue, landing on the existing XLII_longsight_walkaway_sel chain unchanged (Longsight's closing reply, Korrin's entrance-and-reaction beats, $global.XLII_longsightUplinkRefused - Status Quo+). HideSecondPerson narrated here as the channel simply closing rather than August being cut off mid-sentence (contrast with the commit row's framing) since this time the player isn't overriding him."
-XLII_longsight_walkaway_sel,DialogOptionSelected,"$option == longsightWalkAway",,"The signal holds a moment longer than it needs to, exactly as long as the first one did.
+XLII_longsight_walkaway_sel,DialogOptionSelected,$option == longsightWalkAway,,"The signal holds a moment longer than it needs to, exactly as long as the first one did.
 
-""so the record closes on this / completion, was found in the choosing not to""","1:longsightWalkAwayReplyContinue:Continue","Ported from showLongsightWalkAwayReply() - Longsight's own closing reply to walking away, its own Continue-terminated beat before Korrin enters (author request: the player should see Longsight actually respond and that response conclude before anyone else enters the scene)."
-XLII_longsight_walkaway_reply_continue_sel,DialogOptionSelected,"$option == longsightWalkAwayReplyContinue","XLII_Korrin visual","Korrin ran after you. Data-slate already out, thumbed to the page he's had running. He closes it without finishing the note he was mid-sentence on. ""That's a lot of research to shelve,"" he says, and the relief underneath it does a poor job of hiding itself.","1:longsightKorrinWalkAwayContinue:Continue","Ported from showKorrinReactionToWalkAway() - Korrin's entrance beat, reusing the existing XLII_Korrin visual command instead of the Java's own KorrinCompanion.getKorrin() + showPersonInfo call. Own Continue-terminated beat per this scene's entrance/exit convention."
+""so the record closes on this / completion was found in the choosing not to""",1:longsightWalkAwayReplyContinue:Continue,"Ported from showLongsightWalkAwayReply() - Longsight's own closing reply to walking away, its own Continue-terminated beat before Korrin enters (author request: the player should see Longsight actually respond and that response conclude before anyone else enters the scene)."
+XLII_longsight_walkaway_reply_continue_sel,DialogOptionSelected,"$option == longsightWalkAwayReplyContinue
+XLII_Korrin aboard",XLII_Korrin visual,"Korrin ran after you. Data-slate already out, thumbed to the page he's had running. He closes it without finishing the note he was mid-sentence on. ""That's a lot of research to shelve,"" he says, and the relief underneath it does a poor job of hiding itself.",1:longsightKorrinWalkAwayContinue:Continue,"Ported from showKorrinReactionToWalkAway() - Korrin's entrance beat, reusing the existing XLII_Korrin visual command instead of the Java's own KorrinCompanion.getKorrin() + showPersonInfo call. Own Continue-terminated beat per this scene's entrance/exit convention."
+XLII_longsight_walkaway_reply_continue_absent,DialogOptionSelected,$option == longsightWalkAwayReplyContinue,"$option = longsightKorrinWalkAwayClose 0
+FireBest DialogOptionSelected",,,Skips Korrin deck entrance if player returned him to Ring-Port before docking at Kori.
 XLII_longsight_korrin_walkaway_continue_sel,DialogOptionSelected,"$option == longsightKorrinWalkAwayContinue",,"""Can I ask you something?"" He doesn't wait to find out if that's welcome. ""Did the math actually change, or did you just decide you didn't want the answer? I'd take either - I'd just like to know which folder to put it in.""
 
 He doesn't push when you don't say. ""Draconis has the forge. Longsight stays somebody else's problem for now. I'll call that a result and stop asking questions I don't get to hear the end of.""","1:longsightWalkAwayClose:Continue","Ported verbatim from showKorrinWalkAwayFollowUp() - the rest of Korrin's reaction."
@@ -4127,15 +4211,19 @@ XLII_longsight_continue_sel,DialogOptionSelected,"$option == longsightContinue",
 ""then this, too, is entered / it was accounted for before it was chosen""
 
 ""nothing further is owed starfarer""","1:longsightContinueReplyContinue:Continue","Ported from showLongsightContinueReply() - not a second warning, an acknowledgment that this outcome was already accounted for, matching a mind that has 'already reached a verdict.'"
-XLII_longsight_continue_reply_continue_sel,DialogOptionSelected,"$option == longsightContinueReplyContinue","XLII_Korrin visual","""Commander, what was that...?
+XLII_longsight_continue_reply_continue_sel,DialogOptionSelected,"$option == longsightContinueReplyContinue
+XLII_Korrin aboard",XLII_Korrin visual,"""Commander, what was that...?""
 
 ""It didn't even struggle to bypass our net security."" A hurried pause. ""This... This changes a lot - it already knows what we were planning.""
 
 ""Should we get the marines together and do this the hard way?""
 
-""I'll be ready when you are.""","1:longsightKorrinContinueClose:Continue","Ported from showKorrinReactionToContinue(). Deliberately does not push the player straight into XLII_KoriStrike - he only urges seizing the opportunity; the raid itself stays a separate, deliberate choice on the standing XLII_kori_opt_strike_launch market option."
-XLII_longsight_korrin_continue_close_sel,DialogOptionSelected,"$option == longsightKorrinContinueClose","$global.XLII_longsightContactDone = true
+""I'll be ready when you are.""",1:longsightKorrinContinueClose:Continue,"Ported from showKorrinReactionToContinue(). Deliberately does not push the player straight into XLII_KoriStrike - he only urges seizing the opportunity; the raid itself stays a separate, deliberate choice on the standing XLII_kori_opt_strike_launch market option."
+XLII_longsight_continue_reply_continue_absent,DialogOptionSelected,$option == longsightContinueReplyContinue,"$option = longsightKorrinContinueClose 0
+FireBest DialogOptionSelected",,,Skips Korrin deck entrance if player returned him to Ring-Port before docking at Kori.
+XLII_longsight_korrin_continue_close_sel,DialogOptionSelected,$option == longsightKorrinContinueClose,"$global.XLII_longsightContactDone = true
 $global.XLII_burnTheMachineDeclared = true
+Call $XLII_longsightQuest_missionRef updateStage
 DismissDialog",,,"Ported from declareIntent() - only declares intent and closes; no menu visit to August, no direct hand-off to XLII_KoriStrike. DismissDialog per the same bare-scene gotcha as the walk-away close row."
 "#END [UPLINK TO GOD] Longsight Contact",,,,,,
 ,,,,,,
@@ -4155,6 +4243,13 @@ SetTooltip burn_launch ""Requires at least 6000 marines.""",,,"Added (author req
 
 Threshold corrected (author feedback, later session, from live testing): was 400, derived from the wrong gate entirely. The 5%-effectiveness floor (VALUABLES_THRESHOLD) that merely enables ""Designate raid objectives"" barely moves with $raidDifficulty and was never the real constraint. The actual number is CustomRaidObjective.marinesRequired, set from AddRaidObjective's EXTREME danger tier (RaidDangerLevel.EXTREME.marineTokens = 7 out of MAX_MARINE_TOKENS = 10, MarketCMD.java) and converted into an actual marine count by the raid picker's native UI via getMarinesFor(): marines = tokens * RE_PER_MARINE_TOKEN * defenderStr / (1 - tokens * RE_PER_MARINE_TOKEN) = (7/3) * $raidDifficulty. That's confirmed by live play - the raid actually needed ""closer to 14000"" marines at the old $raidDifficulty=7000, matching this formula's ~16,300 prediction far better than the old 5%-floor math's ~368. See XLII_burn_raid_setup's own notes for the full derivation and the $raidDifficulty retune (7000 -> 2571, targeting ~6000 marines required) that came out of the same investigation. 6000 here matches that target exactly - if $raidDifficulty changes again, recompute this threshold as (7/3) * raidDifficulty, not the old VALUABLES_THRESHOLD-based formula. See .claude/systems/longsight.md, ""The raid mechanism,"" for the investigation this came out of."
 XLII_burn_launch,DialogOptionSelected,"$option == burn_launch","XLII_BeginKoriStrike",,,"Dismisses this dialog and opens XLII_KoriStrike on Kori's own entity. See src/.../campaign/events/XLII_KoriStrike.java."
+XLII_kori_opt_strike_resume,PopulateOptions,"XLII_IsAtKori
+$menuState == main
+$global.XLII_burnTheMachineRaidComplete
+!$global.XLII_burnTheMachineComplete
+!$global.XLII_burnTheMachineFailed
+!$global.XLII_longsightUplinkGranted",,,3:burn_resume:Meet the Forty-Second Battlegroup,Recovery hook if dialog between raid resolution and battlegroup fight is interrupted.
+XLII_burn_resume,DialogOptionSelected,$option == burn_resume,XLII_BeginBattlegroupFight,,,Re-enters the Forty-Second Battlegroup encounter.
 XLII_kori_opt_dev_force_takeover,PopulateOptions,"XLII_IsAtKori
 $menuState == main
 $global.isDevMode","SetOptionColor kori_dev_force_takeover ""122,122,122,255""",,"210:kori_dev_force_takeover:>> (dev) force Office Takeover crisis on","Dev-only ($global.isDevMode, same gating convention as XLII_korrin_dev_opt_menu/XLII_elias_dev_opt_skip_fight_early) - lets the Office Takeover crisis (XLII_LongsightCrisisManager, its Bastions, and the new XLII_LongsightCrisisTrackerIntel panel) be tested without playing all the way to the fleet-fight-loss ending that normally triggers it (XLII_KoriStrike.finalizeFailure()) - Cave/Status Quo does not trigger this crisis, see XLII_NanoforgeExchange.giveUplink()'s own doc comment. Same trigger/context conditions as XLII_kori_opt_strike_launch, just with isDevMode in place of the quest-state gates - no conflict with that row: FireAll adds every matching rule's options in one pass before running any rule's script (confirmed by XLII_kori_opt_strike_launch_marine_gate's own notes above), so this row can add and color its own option in a single pass same as that one does to burn_launch. No-op if the crisis is already running or has permanently resolved - both guarded inside XLII_LongsightCrisisManager.createIfNecessary() itself."
@@ -4173,13 +4268,13 @@ XLII_RestoreBurnRaidTransponder added (author request, earlier session): XLII_Ko
 XLII_ReturnToBriefing added (author request, this session): replaces the DismissDialog that used to sit here. See its own class doc and XLII_KoriStrike.forBriefing() for why BRIEFING (post-August, pre-launch) is the right landing point rather than either dismissing entirely or restarting the whole confrontation gauntlet from XLII_kori_opt_strike_launch."
 XLII_burn_raid_success,XLII_burn_raid_success,,,"The undercroft's outer defenses give way after the first assault - Domain-era work, harder than anything Fafnir has built since, and still no match for a full boarding complement as they scramble to reorganize. Your marine commander doesn't have the final count yet.",,"AddRaidObjective's own success trigger (see XLII_burn_raid_setup above) - fires via FireAll as soon as MarketCMD confirms the objective achieved, mid-result-flow. No options column, so MarketCMD's own remaining result display (marine losses, etc.) continues immediately afterward. Outcome-tier-specific text (clean/caught/revealed) is not here - that's XLII_KoriStrike.showRaidAftermath(), driven by XLII_ResolveBurnRaid's derivation, since the tier isn't known yet at this point in MarketCMD's own flow. Text given a small rewrite (author request, same pass as XLII_burn_raid_setup): added a closing beat (""your marine commander doesn't have the final count yet - give it a minute"") to bridge directly into MarketCMD's own immediately-following casualty report, instead of ending on the archive beat alone - the raid is tuned to cost real marines even on a clean run (see XLII_burn_raid_setup's notes on $raidDifficulty), so the text should point at that cost rather than let the objective's completion read as the end of it. Bug fix (author report, this session): this row's own script and XLII_burn_raid_continue's text had been swapped at some point - this row was calling XLII_ResolveBurnRaid (with an empty text) while XLII_burn_raid_continue carried this text with an empty script. Since XLII_ResolveBurnRaid reads $raidMarinesLost, which per this row's own notes above isn't known yet at this mid-flow point, that call was firing too early and swapping the dialog plugin away from MarketCMD's still-in-progress raid-result flow - which is exactly why the chamber/Longsight exploration scene, the August/Ancker interception, and the fleet fight were never actually reached after a completed raid. Swapped both fields back to match what these two rows' own notes always said should happen."
 XLII_burn_raid_continue,XLII_burn_raid_continue,,"XLII_ResolveBurnRaid",,,"MarketCMD's $raidContinueTrigger (see XLII_burn_raid_setup above) - fires once the entire vanilla raid result flow is done. XLII_ResolveBurnRaid derives the archive-infiltration outcome tier from $raidMarinesLost, applies the caught-tier rep penalty, and reopens XLII_KoriStrike directly in its aftermath state via dialog.setPlugin() - no text/options needed on this row, the Java class takes over rendering immediately. Bug fix (author report, this session): see XLII_burn_raid_success's own notes - this row's script and that row's text had been swapped, so this row was carrying flavor text with an empty script and never actually called XLII_ResolveBurnRaid. Fixed by swapping both fields back."
-XLII_interception_open,XLII_interception_open,,"ShowSecondPerson XLII_fleet_admiral_emil","August's face resolves on a second channel without any request from you. He does not ask how far you got.
+XLII_interception_open,XLII_interception_open,,ShowSecondPerson XLII_fleet_admiral_emil,"August's face resolves on a second channel without any request from you. He does not ask how far you got.
 
-""Commander."" he says. ""It pains me, but I suppose I was wrong about you. An outsider could never understand...""
+""Commander,"" he says. ""It pains me, but I suppose I was wrong about you. An outsider could never understand...""
 
 He does not look away while he says the next part. ""I concluded years ago that the alternative to Longsight was Fafnir falling to the first fleet that decided we were worth the trouble. I have never found a version of that where the Alliance survives without it.""
 
-""What happens here is not dangerous because you might succeed, Commander. It is dangerous because you might not. Whatever you leave standing, half-broken, does not simply return to what it was before you arrived. It stops needing anyone's permission - mine included.""","1:interception_press:Continue","Fix (author request): this row never actually showed August's portrait - the interaction target throughout this whole XLII_KoriStrike flow is Kori's own entity, not August, and no ShowPersonVisual/ShowSecondPerson command was ever added when this content was written or reframed. Fixed with ShowSecondPerson XLII_fleet_admiral_emil, not a bare/two-arg ShowPersonVisual, because Korrin is already the active first-person portrait at this point (his own from XLII_KoriStrike's chamber scene, showChamberOrb()/showChamberCouncil(), persists across the dialog.setPlugin() swap into this rules.csv chain) - August is joining as a genuine second party, not replacing Korrin. Text's opening line updated to name and place both of them explicitly, per the character-handoff rule (starsector-writing/references/dialogue-mechanics.md) - a portrait command alone doesn't establish the appearance for a reader who's reading text, not watching the portrait swap. Given a real writing pass this session: the confrontation reasoning here already matched August's character bible closely and needed no rewrite; XLII_interception_press and XLII_interception_declare each had one voice-rule violation fixed instead (a ""says finally"" adverb on a dialogue tag, and a bare ""So."" fragment - both banned by his own bible's ""speaks in complete sentences, always. No fragments""). Fired via dialog.setPlugin(new RuleBasedInteractionDialogPluginImpl(entity, ""XLII_interception_open"")) from XLII_KoriStrike.showRaidAftermath(), replacing the old direct call to beginAugustScene() - beginAugustScene() is now only reached via the Commit path below, after the fleet fight and boarding sequence. Reuses XLII_burn_state_concern's reasoning almost verbatim (his actual arithmetic about Longsight and Fafnir's survival doesn't need to change) but the surrounding frame flips from ""are you certain you want to do this"" to ""you already did it, and I already know"" - see work/outline/main-story-endings.md's section 3, ""The interception."" No optional digressions like the original chain had (""leave it there for now"") - the player is mid-confrontation now, not a voluntary conversation they can politely exit. Endgame redesign, closing line repointed (see .claude/systems/uplink-to-god-endgame-redesign.md): the old line (""What you do here could kill millions... wreck what we've spent tens of cycles building"") warned against destroying Longsight, which stopped matching the mechanics the moment Cave moved entirely to before the raid (XLII_KoriStrike's own pre-raid confrontation) - by this point in the story the player has already committed, and the real risk ahead is the fleet fight against the Forty-Second, not the raid already behind them. Also deliberate dramatic irony, not just a fix: ""it stops needing anyone's permission - mine included"" foreshadows exactly what happens to August specifically if the player fails that fight (see .claude/systems/uplink-to-god-endgame-redesign.md's failure sequence, showFailureDeath()) - he's more right than he knows."
+""What happens here is not dangerous because you might succeed, Commander. It is dangerous because you might not. Whatever you leave standing, half-broken, does not simply return to what it was before you arrived. It stops needing anyone's permission - mine included.""",1:interception_press:Continue,"Fix (author request): this row never actually showed August's portrait - the interaction target throughout this whole XLII_KoriStrike flow is Kori's own entity, not August, and no ShowPersonVisual/ShowSecondPerson command was ever added when this content was written or reframed. Fixed with ShowSecondPerson XLII_fleet_admiral_emil, not a bare/two-arg ShowPersonVisual, because Korrin is already the active first-person portrait at this point (his own from XLII_KoriStrike's chamber scene, showChamberOrb()/showChamberCouncil(), persists across the dialog.setPlugin() swap into this rules.csv chain) - August is joining as a genuine second party, not replacing Korrin. Text's opening line updated to name and place both of them explicitly, per the character-handoff rule (starsector-writing/references/dialogue-mechanics.md) - a portrait command alone doesn't establish the appearance for a reader who's reading text, not watching the portrait swap. Given a real writing pass this session: the confrontation reasoning here already matched August's character bible closely and needed no rewrite; XLII_interception_press and XLII_interception_declare each had one voice-rule violation fixed instead (a ""says finally"" adverb on a dialogue tag, and a bare ""So."" fragment - both banned by his own bible's ""speaks in complete sentences, always. No fragments""). Fired via dialog.setPlugin(new RuleBasedInteractionDialogPluginImpl(entity, ""XLII_interception_open"")) from XLII_KoriStrike.showRaidAftermath(), replacing the old direct call to beginAugustScene() - beginAugustScene() is now only reached via the Commit path below, after the fleet fight and boarding sequence. Reuses XLII_burn_state_concern's reasoning almost verbatim (his actual arithmetic about Longsight and Fafnir's survival doesn't need to change) but the surrounding frame flips from ""are you certain you want to do this"" to ""you already did it, and I already know"" - see work/outline/main-story-endings.md's section 3, ""The interception."" No optional digressions like the original chain had (""leave it there for now"") - the player is mid-confrontation now, not a voluntary conversation they can politely exit. Endgame redesign, closing line repointed (see .claude/systems/uplink-to-god-endgame-redesign.md): the old line (""What you do here could kill millions... wreck what we've spent tens of cycles building"") warned against destroying Longsight, which stopped matching the mechanics the moment Cave moved entirely to before the raid (XLII_KoriStrike's own pre-raid confrontation) - by this point in the story the player has already committed, and the real risk ahead is the fleet fight against the Forty-Second, not the raid already behind them. Also deliberate dramatic irony, not just a fix: ""it stops needing anyone's permission - mine included"" foreshadows exactly what happens to August specifically if the player fails that fight (see .claude/systems/uplink-to-god-endgame-redesign.md's failure sequence, showFailureDeath()) - he's more right than he knows."
 XLII_interception_press,DialogOptionSelected,"$option == interception_press",,"""I understand you came to settle this. I've had the reports since your marines breached the undercroft - I don't need the rest of the explanation from you.""
 
 ""I know what the AIO told me."" He's already looking past you, the way he does once he's made his assessment. ""I have always known that is not the same as what the AIO knows. The difference has a name. It is filed as the Records and Audit Group, which is the least interesting thing anyone has ever called it, and that was the point of calling it that.""
@@ -4207,21 +4302,21 @@ XLII_burn_elias_stays,XLII_BurnEliasFork,"XLII_Korrin aboard
 XLII_Korrin repAtLeast COOPERATIVE","XLII_Korrin visual
 $global.XLII_burnTheMachineEliasStayed = true","August's link doesn't fully close before Korrin's face replaces it on the display - he was already on the line, uninvited, the way he generally is when it actually matters.
 
-Korrin does not ask if you are sure. He is already pulling up Kori's old maintenance schematics - the ones from his first posting, the ones he was never supposed to still have access to.
+Korrin does not ask if you are sure. He is already pulling up the Battlegroup's formation telemetry - the Forty-Second transponders lighting up across Kori's high orbit, the old fleet callsigns he used to file manifests for.
 
-""I heard,"" he says, before you can tell him. ""I'm coming. Don't argue with me about it, we don't have the time and you're not going to win.""
+""I heard,"" he says, before you can tell him. ""I'm staying on the line. Don't argue with me about it, we don't have the time and you're not going to win.""
 
-Something flickers behind the flatness before he puts it away again. ""This is the first time in four years I've had an actual answer to that question. Ask me again after, and I still might not be able to tell you what it means that it was this one.""","1:interception_begin_fight:Understood","Elias's loyalty fork, high-rep branch. See work/outline/main-story-endings.md, 'Elias Korrin's fork.' Options column changed (this session) from return_to_main_menu to interception_begin_fight - there is no admiral menu to return to anymore; this now starts the fleet fight directly. See XLII_interception_commit's notes."
+Something flickers behind the flatness before he puts it away again. ""This is the first time in four years I've had an actual answer to that question. Ask me again after, and I still might not be able to tell you what it means that it was this one.""",1:interception_begin_fight:Understood,"Elias's loyalty fork, high-rep branch. See work/outline/main-story-endings.md, 'Elias Korrin's fork.' Options column changed (this session) from return_to_main_menu to interception_begin_fight - there is no admiral menu to return to anymore; this now starts the fleet fight directly. See XLII_interception_commit's notes."
 XLII_burn_elias_leaves,XLII_BurnEliasFork,,"XLII_Korrin visual
-XLII_Korrin returnToStation","Word reaches him before you've finished giving the order - he always hears first. When his face appears on the display in August's place, he's already made up his mind.
+XLII_Korrin returnToStation","When August's link cuts, Korrin's face comes up in its place. He already knows what's forming up in orbit, and he has already made up his mind.
 
 He does not argue, and he does not come.
 
-""I've thought about it, and about what happens after, if it fails."" He is entirely level about it, the way he is about everything he has actually thought through. ""I'm not coming. I don't know if that's because I think this is wrong, or because I don't think it's mine to be part of - I've stopped pretending I can tell which one it is.""
+""I've thought about it, and about what happens after, if it fails."" He is entirely level about it, the way he is about everything he has actually thought through. ""I'm not flying into the Forty-Second with you. I don't know if that's because I think this is wrong, or because I don't think it's mine to be part of - I've stopped pretending I can tell which one it is.""
 
 ""August answers my messages personally. I don't know what that's worth right now. I know I'm not ready to find out by burning it.""
 
-He is gone by the time your fleet forms up. No argument, no scene. Just an empty berth where his gear used to be.","1:interception_begin_fight:Understood","Elias's loyalty fork, low-rep/unrecruited fallback - zero conditions so FireBest only picks it when the stays-branch (above) doesn't match. returnToStation is idempotent, safe to call even if he was never aboard. No direct confrontation, per his character bible. Options column changed (this session) from return_to_main_menu to interception_begin_fight, same reason as XLII_burn_elias_stays above."
+By the time your fleet clears Kori's gravity well, he has already taken a shuttle back down. No argument, no scene.",1:interception_begin_fight:Understood,"Elias's loyalty fork, low-rep/unrecruited fallback - zero conditions so FireBest only picks it when the stays-branch (above) doesn't match. returnToStation is idempotent, safe to call even if he was never aboard. No direct confrontation, per his character bible. Options column changed (this session) from return_to_main_menu to interception_begin_fight, same reason as XLII_burn_elias_stays above."
 XLII_interception_begin_fight,DialogOptionSelected,"$option == interception_begin_fight","XLII_BeginBattlegroupFight",,,"Fired by XLII_burn_elias_stays/_leaves's own ""Understood"" option (changed from return_to_main_menu, see those rows). Starts the fleet fight against the Forty-Second Battlegroup - see XLII_KoriStrike.launchBattlegroupFight()."
 "#END [UPLINK TO GOD] Burn the Machine",,,,,,
 ,,,,,,
@@ -4279,7 +4374,10 @@ XLII_faller_bar_add,AddBarEvents,"!$market.isHidden
 XLII_IsAtRingPort
 !$global.XLII_stellarMirrorQuestActive
 !$global.XLII_mirrorAllDestroyed
-!$global.XLII_nanoforgeQuestComplete","AddBarEvent XLII_faller_hook ""Approach the supercilious old man"" ""An old man stood upright giving you a raised eyebrow at the end of the bar hasn't looked away from you since you walked in."" highlight",,,"Vanilla AddBarEvents hook, same mechanism as XLII_waste_not_bar_add - NOT a Java BaseBarEvent. Deliberate: AddBarEvents is re-fired from scratch on every bar visit (BarCMD.java:218-220 clears temp events then FireAll's this trigger), so it is immune to the $BarCMD_shownEvents snapshot that hides newly-registered PortsideBarData events for 20-40 days, and it has none of XLII_MissionBarEventWatchdog's 10-day tick latency. It also needs no PersonAPI, no shouldShowAtMarket(), and cannot leak a portrait into the bar screen the way an addPromptAndOption() override can.
+!$global.XLII_nanoforgeQuestComplete
+!$global.XLII_ringPortTaken
+!$global.XLII_riftCollapsed
+!$global.XLII_burnTheMachineComplete","AddBarEvent XLII_faller_hook ""Approach the supercilious old man"" ""An old man stood upright giving you a raised eyebrow at the end of the bar hasn't looked away from you since you walked in."" highlight",,,"Vanilla AddBarEvents hook, same mechanism as XLII_waste_not_bar_add - NOT a Java BaseBarEvent. Deliberate: AddBarEvents is re-fired from scratch on every bar visit (BarCMD.java:218-220 clears temp events then FireAll's this trigger), so it is immune to the $BarCMD_shownEvents snapshot that hides newly-registered PortsideBarData events for 20-40 days, and it has none of XLII_MissionBarEventWatchdog's 10-day tick latency. It also needs no PersonAPI, no shouldShowAtMarket(), and cannot leak a portrait into the bar screen the way an addPromptAndOption() override can.
 
 XLII_IsAtRingPort scopes this to Ring-Port Station. $global.XLII_nanoforgeQuestComplete is the player's stated point of no return: once the nanoforge is handed over, the offer stops appearing for good. It gates the OFFER only and does not abort an accepted quest."
 XLII_faller_bar_open,DialogOptionSelected,"$option == XLII_faller_hook","XLII_SetFallerActive
@@ -4343,7 +4441,8 @@ XLII_faller_return_add,AddBarEvents,"!$market.isHidden
 XLII_IsAtRingPort
 $global.XLII_stellarMirrorQuestActive
 $global.XLII_mirrorAllDestroyed
-!$global.XLII_stellarMirrorComplete","AddBarEvent XLII_faller_return ""Speak to Faller"" ""Faller is exactly where you left him, like he never moved."" highlight",,,"Payoff hook. Because AddBarEvents is evaluated live on every bar visit, this appears the moment the third array drops - no watchdog tick to wait out, which matters because Ring-Port is in Fafnir, minutes from the arrays."
+!$global.XLII_stellarMirrorComplete
+!$global.XLII_burnTheMachineComplete","AddBarEvent XLII_faller_return ""Speak to Faller"" ""Faller is exactly where you left him, like he never moved."" highlight",,,"Payoff hook. Because AddBarEvents is evaluated live on every bar visit, this appears the moment the third array drops - no watchdog tick to wait out, which matters because Ring-Port is in Fafnir, minutes from the arrays."
 XLII_faller_return_open,DialogOptionSelected,"$option == XLII_faller_return","XLII_SetFallerActive
 ShowPersonVisual false","He already knows. Someone at this station always knows first.
 

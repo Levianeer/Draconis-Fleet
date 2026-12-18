@@ -1,8 +1,10 @@
 package levianeer.draconis.data.campaign.intel.longsight.crisis;
 
 import com.fs.starfarer.api.EveryFrameScript;
+import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
@@ -230,6 +232,11 @@ public class XLII_LongsightCrisisManager extends BaseEventManager {
         float elapsedDays = Global.getSector().getClock().getElapsedDaysSince(created);
         if (elapsedDays < REVEAL_THRESHOLD_DAYS) return;
 
+        if (Global.getCurrentState() != GameState.CAMPAIGN) return;
+        CampaignUIAPI ui = Global.getSector().getCampaignUI();
+        CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
+        if (ui == null || ui.isShowingDialog() || playerFleet == null) return;
+
         Global.getSector().getMemoryWithoutUpdate().set(REVEALED_KEY, true);
         log.info("Draconis: Longsight crisis revealed after " + (int) elapsedDays + " days");
 
@@ -239,11 +246,7 @@ public class XLII_LongsightCrisisManager extends BaseEventManager {
             }
         }
 
-        CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
-        if (playerFleet != null) {
-            Global.getSector().getCampaignUI()
-                    .showInteractionDialog(new XLII_LongsightRevealDialog(), playerFleet);
-        }
+        ui.showInteractionDialog(new XLII_LongsightRevealDialog(), playerFleet);
     }
 
     // ==================== Singleton lookup ====================

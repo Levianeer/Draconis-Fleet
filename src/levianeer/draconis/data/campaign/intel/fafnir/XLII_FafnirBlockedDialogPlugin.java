@@ -198,6 +198,8 @@ public class XLII_FafnirBlockedDialogPlugin implements InteractionDialogPlugin {
         }
         if (hasRingPort && isPirateJP) {
             options.addOption(FafnirAccessStrings.OPT_RING_PORT_CREDENTIALS, OPT_RING_PORT_CREDENTIALS);
+        } else if (hasRingPort) {
+            text.addPara("Your Ring-Port contractor's nav data does not match this jump point's approach geometry - it only resolves at the Ring-Port Jump Point.");
         }
 
         // Brute force - always shown; grayed out (not hidden) when player has insufficient SPs
@@ -205,6 +207,8 @@ public class XLII_FafnirBlockedDialogPlugin implements InteractionDialogPlugin {
                 String.format(FafnirAccessStrings.OPT_BRUTE_FORCE_FMT, BRUTE_FORCE_SP_COST),
                 OPT_BRUTE_FORCE
         );
+        options.setTooltip(OPT_BRUTE_FORCE,
+                "Forces transit through the Rift at a cost of 35% CR across all combat ships and -10 Draconis Alliance standing.");
         SetStoryOption.StoryOptionParams bruteParams = new SetStoryOption.StoryOptionParams(
                 OPT_BRUTE_FORCE,
                 BRUTE_FORCE_SP_COST,

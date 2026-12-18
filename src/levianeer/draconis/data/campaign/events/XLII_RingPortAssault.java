@@ -811,7 +811,7 @@ public class XLII_RingPortAssault implements InteractionDialogPlugin {
                 + "Ex-special forces, First Fleet veterans. People who've had twenty cycles to think about exactly this moment.");
 
         text.addPara("Two approach vectors - a wide primary corridor to the main entrance, narrower secondary to a side "
-                + "access. Both are covered. Your breach charges are sufficient for one door at a time.");
+                + "access. Both are covered. Your breach teams are stretched thin across both corridors.");
 
         text.addPara("Your comms specialist flags something: the command center's internal network is running on old "
                 + "mining hardware. Accessible with the right equipment and sixty seconds.");
@@ -1109,16 +1109,18 @@ public class XLII_RingPortAssault implements InteractionDialogPlugin {
         MemoryAPI mem = Global.getSector().getMemoryWithoutUpdate();
         mem.set(MEM_MARINES_LOST, totalMarinesLost);
 
-        // Performance tiers relative to the 500-marine minimum
-        if (totalMarinesLost < (startingMarines * 0.2f)) {
+        // Performance tiers and payout scaling relative to the 500-marine baseline so bringing
+        // excess reserves cannot trivialize casualty-tier checks.
+        int baseline = Math.max(1, Math.min(startingMarines, MINIMUM_MARINES));
+        if (totalMarinesLost < (baseline * 0.2f)) {
             mem.set(MEM_RAID_PRECISE, true);
-        } else if (totalMarinesLost > (startingMarines * 0.5f)) {
+        } else if (totalMarinesLost > (baseline * 0.5f)) {
             mem.set(MEM_RAID_COSTLY, true);
         }
         // Acceptable (100-250 lost): neither flag set - rules.csv default branch
 
         // Reward: credits scaled by marine losses, SP = half of what was spent
-        float lossRatio = (float) totalMarinesLost / startingMarines;
+        float lossRatio = Math.min(1f, (float) totalMarinesLost / baseline);
         long creditReward = extPayout(Math.round(2_000_000L * Math.max(0.5f, 1f - lossRatio)));
         int spReward = storyPointsSpent / 2;
         mem.set("$XLII_raidCreditReward", creditReward);

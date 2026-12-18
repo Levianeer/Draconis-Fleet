@@ -124,9 +124,9 @@ public class ShapesOfOldMission extends HubMissionWithBarEvent {
     // =========================================================================
 
     private static final String QUEST_OVERVIEW =
-            "Elias Korrin believes the fabrication marks on Kori's new forge didn't come from "
-                    + "anywhere in the Alliance's own history. Confirming it means comparing them "
-                    + "against everything else in the Sector nobody has a category for.";
+            "After what turned up at the Office's site, Elias Korrin wants to look at the rest "
+                    + "of the Sector's old shapes - Remnants, Omega, the Threat, and the Shrouded "
+                    + "Dweller - to see whether any of them run on the same arithmetic.";
 
     /**
      * Korrin's portrait, paired with the Neutral crest rather than Draconis' own - this is his
@@ -191,15 +191,14 @@ public class ShapesOfOldMission extends HubMissionWithBarEvent {
         float opad = 10f;
         switch ((Stage) currentStage) {
             case TOUR:
-                info.addPara("Elias thinks the fabrication marks on the forge point somewhere - "
-                        + "Remnant salvage, the Omega, the Threat, whatever else is still out past "
-                        + "the charts. Talk to him aboard the fleet about where to start.", opad);
+                info.addPara("Bring Elias aboard and defeat each of the Sector's four old-world "
+                        + "threats - Remnants, Omega, the Threat, and the Shrouded Dweller - then "
+                        + "hear his assessment after each fight.", opad);
                 info.addPara(getTourStopsComplete() + " of 4 sites investigated.", 5f);
                 break;
             case ARCHIVE:
-                info.addPara("Elias Korrin has a way into Kori's own archive that doesn't go "
-                        + "through the Office. Dock at Kori to act on it - whatever happens next "
-                        + "won't wait for a word with August.", opad);
+                info.addPara("Elias Korrin has a way into Kori's archive that bypasses both the "
+                        + "Office and August. Dock at Kori when you are ready to act on it.", opad);
                 break;
         }
     }

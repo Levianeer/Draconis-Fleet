@@ -14,6 +14,7 @@ import com.fs.starfarer.api.ui.IntelUIAPI;
 import com.fs.starfarer.api.ui.SectorMapAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import levianeer.draconis.data.campaign.companion.KorrinCompanion;
 import levianeer.draconis.data.campaign.intel.blind_eye.XLII_OfficeContactMonitor;
 import levianeer.draconis.data.scripts.world.systems.XLII_OfficeSystem;
 
@@ -248,6 +249,18 @@ public class OfficeReferralMission extends HubMissionWithBarEvent {
                 return true;
         }
         return false;
+    }
+
+    @Override
+    public String getStageDescriptionText() {
+        if (currentStage != Stage.COMPLETED) return null;
+        if (!KorrinCompanion.isAboard() && !KorrinCompanion.isGoneForever()) {
+            return "The Pristine Nanoforge has been delivered to Kori. Elias Korrin is still "
+                    + "stationed at Ring-Port - bring him aboard your fleet before following "
+                    + "where this leads next.";
+        }
+        return "The Pristine Nanoforge has been delivered to Kori. With Elias Korrin aboard, "
+                + "keep an eye out in portside bars for whatever thread surfaces next.";
     }
 
     @Override

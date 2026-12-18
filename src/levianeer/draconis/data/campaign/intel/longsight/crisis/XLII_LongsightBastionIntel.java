@@ -577,9 +577,8 @@ public class XLII_LongsightBastionIntel extends BaseIntelPlugin implements Fleet
         // top of the panel, same 128-height image call.
         info.addImage(getFactionForUIColors().getLogo(), width, 128, 0f);
 
-        // Placeholder - not real writing yet. See checklist Stage 8.
         info.addPara(
-            "An installation of the Alliance Office of Intelligence, running dark and hostile to everything that comes near.",
+            "An installation of the Alliance Intelligence Office, running dark and hostile to everything that comes near.",
             10f
         );
 

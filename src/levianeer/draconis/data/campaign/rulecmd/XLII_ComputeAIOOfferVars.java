@@ -57,8 +57,9 @@ public class XLII_ComputeAIOOfferVars extends BaseCommandPlugin {
         // Quickstart's one Java-call exception in .claude/systems/korrin-companion.md. Fires on
         // the offer itself, regardless of what the player goes on to choose.
         if (!Global.getSector().getMemoryWithoutUpdate().getBoolean(MEM_KEY_KORRIN_OFFER_QUEUED)) {
-            Global.getSector().getMemoryWithoutUpdate().set(MEM_KEY_KORRIN_OFFER_QUEUED, true);
-            KorrinTopicQueue.queue("korrin_aio_ancker");
+            if (KorrinTopicQueue.queue("korrin_aio_ancker")) {
+                Global.getSector().getMemoryWithoutUpdate().set(MEM_KEY_KORRIN_OFFER_QUEUED, true);
+            }
         }
 
         return true;
@@ -76,7 +77,7 @@ public class XLII_ComputeAIOOfferVars extends BaseCommandPlugin {
                 if (coreId == null || coreId.isEmpty()) continue;
                 if (Commodities.ALPHA_CORE.equals(coreId)) alpha++;
                 else if (Commodities.BETA_CORE.equals(coreId)) beta++;
-                else gamma++;
+                else if (Commodities.GAMMA_CORE.equals(coreId)) gamma++;
             }
         }
         return new int[]{alpha, beta, gamma};
@@ -91,7 +92,7 @@ public class XLII_ComputeAIOOfferVars extends BaseCommandPlugin {
         if (alpha > 0) parts.add(toWord(alpha) + " alpha-class");
         if (beta  > 0) parts.add(toWord(beta)  + " beta-class");
         if (gamma > 0) parts.add(toWord(gamma) + " gamma-class");
-        if (parts.isEmpty()) return "AI cores";
+        if (parts.isEmpty()) return "unregistered";
         if (parts.size() == 1) return parts.get(0);
         if (parts.size() == 2) return parts.get(0) + " and " + parts.get(1);
         return parts.get(0) + ", " + parts.get(1) + ", and " + parts.get(2);

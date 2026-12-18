@@ -40,7 +40,7 @@ public class XLII_PersonDanielAncker {
      * nothing currently reads it, since he has no placement left for it to protect. Same bug shape
      * as XLII_PersonEmilAugust.GONE_FLAG.
      */
-    private static final String GONE_FLAG = "$XLII_aio_operative_gone";
+    public static final String GONE_FLAG = "$XLII_aio_operative_gone";
 
     /**
      * Creates AIO Operative Daniel Ancker and registers with ImportantPeopleAPI. On existing

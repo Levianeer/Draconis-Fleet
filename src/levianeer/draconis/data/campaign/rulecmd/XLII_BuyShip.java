@@ -109,9 +109,9 @@ public class XLII_BuyShip extends BaseCommandPlugin {
         // on the floor (the fifth capital from 100 standing in Extended Mode) must go through.
         if (Math.round(newRep * 100) < Math.round(minRep * 100)) {
             dialog.getTextPanel().addPara("This purchase would reduce your standing with the Draconis Defense Alliance too much. " +
-                    "(Current: " + Misc.getRoundedValueMaxOneAfterDecimal(currentRep) +
-                    ", After purchase: " + Misc.getRoundedValueMaxOneAfterDecimal(newRep) +
-                    ", Minimum allowed: " + Misc.getRoundedValueMaxOneAfterDecimal(minRep) + ")");
+                    "(Current: " + Math.round(currentRep * 100) +
+                    ", After purchase: " + Math.round(newRep * 100) +
+                    ", Minimum allowed: " + Math.round(minRep * 100) + ")");
             log.info("XLII_BuyShip: Purchase denied - reputation would drop too low for " + variantId);
             setPurchaseFailed(memoryMap, "rep");
             return false;

@@ -33,6 +33,7 @@ import levianeer.draconis.data.campaign.characters.XLII_PersonHaspelMonroe;
 import levianeer.draconis.data.campaign.companion.KorrinCompanion;
 import levianeer.draconis.data.campaign.companion.KorrinTopicQueue;
 import levianeer.draconis.data.campaign.intel.longsight.crisis.XLII_LongsightCrisisManager;
+import levianeer.draconis.data.campaign.intel.stellar_mirror.StellarMirrorQuestMission;
 import levianeer.draconis.data.campaign.rulecmd.XLII_NanoforgeExchange;
 import levianeer.draconis.data.campaign.rulecmd.XLII_ShowBattlegroupAssessment;
 import levianeer.draconis.data.campaign.rulecmd.XLII_ShowLongsightVisual;
@@ -428,7 +429,7 @@ public class XLII_KoriStrike implements InteractionDialogPlugin {
         opts.addOption("Proceed", OPT_AUGUST_INTERCEPT_SHIPLIST_PROCEED);
         opts.addOptionConfirmation(OPT_AUGUST_INTERCEPT_SHIPLIST_PROCEED,
                 "Continuing from this point onwards carries real consequences depending on the outcome. " +
-                "If you fail, you could permantly alter the future of the sector and the Draconis Alliance. " +
+                "If you fail, you could permanently alter the future of the sector and the Draconis Alliance. " +
                 "Make sure you have backed up your save file. " +
                 "Are you certain you want to proceed?",
                 "Proceed", "Cancel");
@@ -585,7 +586,7 @@ public class XLII_KoriStrike implements InteractionDialogPlugin {
             "marine commander is ready and can stage the operation - once, you doubt you'll get a second chance."
         );
         text.addPara(
-                "Either way, there is no coming back from this. The Draconis Defense Alliance will retialate in kind."
+                "Either way, there is no coming back from this. The Draconis Defense Alliance will retaliate in kind."
         );
 
         OptionPanelAPI opts = dialog.getOptionPanel();
@@ -750,19 +751,29 @@ public class XLII_KoriStrike implements InteractionDialogPlugin {
                 "The undercroft is yours. Whatever else was watching this archive gave no sign of it."
             );
         }
-        text.addPara(
-            "Your marines hold the corridor. What's past it is yours to walk into personally, and " +
-            "Korrin doesn't wait to be asked - he's three steps ahead of you before the seal has " +
-            "finished retracting."
-        );
+        if (KorrinCompanion.isAboard()) {
+            text.addPara(
+                "Your marines hold the corridor. What's past it is yours to walk into personally, and " +
+                "Korrin doesn't wait to be asked - he's three steps ahead of you before the seal has " +
+                "finished retracting."
+            );
+        } else {
+            text.addPara(
+                "Your marines hold the corridor. What's past it is yours to walk into personally once " +
+                "the seal finishes retracting."
+            );
+        }
 
         opts.addOption("Continue", OPT_CHAMBER_ENTRY_CONTINUE);
     }
 
     private void showChamberOrb() {
-        PersonAPI korrin = KorrinCompanion.getKorrin();
-        if (korrin != null) {
-            dialog.getVisualPanel().showPersonInfo(korrin, false);
+        boolean korrinAboard = KorrinCompanion.isAboard();
+        if (korrinAboard) {
+            PersonAPI korrin = KorrinCompanion.getKorrin();
+            if (korrin != null) {
+                dialog.getVisualPanel().showPersonInfo(korrin, false);
+            }
         }
 
         TextPanelAPI text = dialog.getTextPanel();
@@ -776,11 +787,13 @@ public class XLII_KoriStrike implements InteractionDialogPlugin {
             "its surface shifting in increments too slow to actually watch and too fast to have " +
             "ever been the same shape twice."
         );
-        text.addPara(
-            "\"Tell me that's not what I think it is,\" Korrin says, and doesn't wait for an " +
-            "answer, because he already knows you don't have one either. \"How does something get " +
-            "built like that? Or is 'built' the wrong verb?\""
-        );
+        if (korrinAboard) {
+            text.addPara(
+                "\"Tell me that's not what I think it is,\" Korrin says, and doesn't wait for an " +
+                "answer, because he already knows you don't have one either. \"How does something get " +
+                "built like that? Or is 'built' the wrong verb?\""
+            );
+        }
 
         opts.addOption("Continue", OPT_CHAMBER_ORB_CONTINUE);
     }
@@ -797,11 +810,13 @@ public class XLII_KoriStrike implements InteractionDialogPlugin {
             "this century. Your suit's passive scanner gives up counting somewhere past the low " +
             "thousands and starts reporting a range instead."
         );
-        text.addPara(
-            "\"Thousands,\" Korrin says, reading the same number off his own slate. \"That's not " +
-            "one of anything. That's a committee.\" He doesn't like the follow-up thought enough " +
-            "to finish it politely. \"Or it was. Before it stopped needing to be.\""
-        );
+        if (KorrinCompanion.isAboard()) {
+            text.addPara(
+                "\"Thousands,\" Korrin says, reading the same number off his own slate. \"That's not " +
+                "one of anything. That's a committee.\" He doesn't like the follow-up thought enough " +
+                "to finish it politely. \"Or it was. Before it stopped needing to be.\""
+            );
+        }
 
         opts.addOption("Continue", OPT_CHAMBER_COUNCIL_CONTINUE);
     }
@@ -812,14 +827,16 @@ public class XLII_KoriStrike implements InteractionDialogPlugin {
         opts.clearOptions();
 
         text.addPara(
-            "Then, for exactly as long as it takes either of you to notice and not one second " +
+            "Then, for exactly as long as it takes to notice and not one second " +
             "longer, the shifting stops - the first true stillness anything in that chamber has " +
             "managed since you arrived, aimed, as far as you can tell, at nothing in particular."
         );
-        text.addPara(
-            "Neither of you says anything about it. Korrin puts the slate away without you asking " +
-            "him to."
-        );
+        if (KorrinCompanion.isAboard()) {
+            text.addPara(
+                "Neither of you says anything about it. Korrin puts the slate away without you asking " +
+                "him to."
+            );
+        }
 
         text.addPara(
             "The chamber's power spine is severed regardless of whatever that was, Longsight's " +
@@ -1003,7 +1020,7 @@ public class XLII_KoriStrike implements InteractionDialogPlugin {
             fleet.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_IGNORE_PLAYER_COMMS, true);
             // Never "XLII" on the page - that's this mod's own code prefix, not an in-fiction name.
             fleet.setNoFactionInName(true);
-            fleet.setName("XLII Detachment");
+            fleet.setName("Forty-Second Detachment");
             fleet.getMemoryWithoutUpdate().set("$XLII_koriStrikeBattlegroup", true);
         }
         return fleet;
@@ -1273,12 +1290,9 @@ public class XLII_KoriStrike implements InteractionDialogPlugin {
 
         Global.getSector().getMemoryWithoutUpdate().set(MEM_AUGUST_FATE, fateFlag);
 
-        // Executed: August is gone from Kori for good. Spared leaves him in place, alive and
-        // powerless. markGone() (see XLII_PersonEmilAugust) sets a persistent flag so
-        // updatePlacement() doesn't resurrect him on the next save load.
-        if (!OPT_SPARE.equals(fate)) {
-            XLII_PersonEmilAugust.markGone();
-        }
+        // Executed or spared: August's command at Kori ends here and he is marked gone permanently
+        // so updatePlacement() does not keep him active as Fleet Admiral in Kori's comm directory.
+        XLII_PersonEmilAugust.markGone();
 
         opts.addOption("Understood", OPT_CLOSE);
     }
@@ -1396,6 +1410,13 @@ public class XLII_KoriStrike implements InteractionDialogPlugin {
         // XLII_System.syncFafnirInvasionExclusion().
         XLII_System.syncFafnirInvasionExclusion();
         mem.set(MEM_COMPLETE, true);
+
+        // Burn the Machine collapses the Rift itself, aborting any open Stellar Mirror contract.
+        StellarMirrorQuestMission mirrorQuest = (StellarMirrorQuestMission)
+                Global.getSector().getIntelManager().getFirstIntel(StellarMirrorQuestMission.class);
+        if (mirrorQuest != null) {
+            mirrorQuest.failForBurnTheMachine();
+        }
 
         // Backward-compat with the archive infiltration this raid absorbed - ShapesOfOldMission and
         // XLII_LongsightContactDialog still read this flag by name.
@@ -1589,6 +1610,8 @@ public class XLII_KoriStrike implements InteractionDialogPlugin {
         // narrated (no beat addresses him directly the way showEscapeReveal() does on the win path),
         // a silent mechanical consequence only.
         XLII_PersonDanielAncker.markGone();
+        // Stand Ladon's defenses back up and lock out Monroe's friendly organ-for-core trade.
+        mem.unset(XLII_OfficeSystem.ACCESS_GRANTED_FLAG);
 
         if (eliasStayed) {
             mem.set(MEM_KORRIN_WITNESSED_AUGUST_DEATH, true);

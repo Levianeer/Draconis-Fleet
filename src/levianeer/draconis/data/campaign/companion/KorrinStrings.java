@@ -27,12 +27,11 @@ public class KorrinStrings {
             "Aboard in reserve. Holding no command and drawing no billet.";
 
     /**
-     * PLACEHOLDER TEXT. State reached only via KorrinCompanion.leaveForever() - the Uplink to God
-     * failure sequence (see .claude/systems/uplink-to-god-endgame-redesign.md). Terminal; no
-     * buttons are ever shown for this state (see KorrinIntel's button switch).
+     * State reached only via KorrinCompanion.leaveForever() - the Uplink to God
+     * failure sequence. Terminal; no buttons are ever shown for this state.
      */
     public static final String STATUS_GONE =
-            "[PLACEHOLDER] Gone. Not coming back.";
+            "Gone. Not coming back.";
 
     public static final String BUTTON_TALK_TEXT = "Talk";
     public static final String BUTTON_TAKE_COMMAND_TEXT = "Give him a command";

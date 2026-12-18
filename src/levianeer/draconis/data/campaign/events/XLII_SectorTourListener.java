@@ -49,12 +49,22 @@ public class XLII_SectorTourListener implements FleetEventListener {
     public static void migrate() {
         MemoryAPI mem = Global.getSector().getMemoryWithoutUpdate();
         String oldKey = "$global.XLII_tourStopsComplete";
-        if (!mem.contains(oldKey)) return;
-
-        if (!mem.contains(MEM_STOPS_COMPLETE)) {
-            mem.set(MEM_STOPS_COMPLETE, mem.getInt(oldKey));
+        if (mem.contains(oldKey)) {
+            if (!mem.contains(MEM_STOPS_COMPLETE)) {
+                mem.set(MEM_STOPS_COMPLETE, mem.getInt(oldKey));
+            }
+            mem.unset(oldKey);
         }
-        mem.unset(oldKey);
+        for (String f : SITE_FACTIONS) {
+            String legacySiteKey = "$global.XLII_tour_" + f;
+            String newSiteKey = "$XLII_tour_" + f;
+            if (mem.contains(legacySiteKey)) {
+                if (!mem.contains(newSiteKey)) {
+                    mem.set(newSiteKey, mem.getBoolean(legacySiteKey));
+                }
+                mem.unset(legacySiteKey);
+            }
+        }
     }
 
     private static final String[] SITE_FACTIONS = { "remnant", "omega", "threat", "dweller" };
@@ -62,7 +72,7 @@ public class XLII_SectorTourListener implements FleetEventListener {
     /** Per-site one-shot flag for the given vanilla faction id, or null if it isn't one of the four. */
     public static String flagForSite(String factionId) {
         for (String f : SITE_FACTIONS) {
-            if (f.equals(factionId)) return "$global.XLII_tour_" + f;
+            if (f.equals(factionId)) return "$XLII_tour_" + f;
         }
         return null;
     }
@@ -70,7 +80,7 @@ public class XLII_SectorTourListener implements FleetEventListener {
     public static boolean isTourComplete() {
         MemoryAPI mem = Global.getSector().getMemoryWithoutUpdate();
         for (String f : SITE_FACTIONS) {
-            if (!mem.getBoolean("$global.XLII_tour_" + f)) return false;
+            if (!mem.getBoolean("$XLII_tour_" + f)) return false;
         }
         return true;
     }
@@ -81,10 +91,12 @@ public class XLII_SectorTourListener implements FleetEventListener {
         if (primaryWinner == null || !primaryWinner.isPlayerFleet()) return;
         if (!KorrinCompanion.isAboard()) return;
 
+        MemoryAPI mem = Global.getSector().getMemoryWithoutUpdate();
+        // Enforce strict sequential order: Shapes of Old stops only count after Waste Not completes.
+        if (!mem.getBoolean("$XLII_wasteNotComplete")) return;
+
         List<CampaignFleetAPI> opposing = battle.getNonPlayerSideSnapshot();
         if (opposing == null) return;
-
-        MemoryAPI mem = Global.getSector().getMemoryWithoutUpdate();
 
         for (CampaignFleetAPI enemy : opposing) {
             if (enemy == null || enemy.getFaction() == null) continue;

@@ -44,7 +44,14 @@ public class XLII_IsWasteNotHookMarket extends BaseCommandPlugin {
         MarketAPI market = entity.getMarket();
         if (market == null) return false;
 
-        String locked = Global.getSector().getMemoryWithoutUpdate().getString(MEM_KEY);
+        MemoryAPI mem = Global.getSector().getMemoryWithoutUpdate();
+        String locked = mem.getString(MEM_KEY);
+        if (locked != null && !locked.isEmpty()
+                && Global.getSector().getEconomy().getMarket(locked) == null) {
+            // Locked market was decivilized; clear the stale lock so Waste Not can never softlock.
+            mem.unset(MEM_KEY);
+            locked = null;
+        }
         boolean result = locked == null || locked.isEmpty() || locked.equals(market.getId());
         log.debug("Draconis: XLII_IsWasteNotHookMarket - marketId=" + market.getId()
                 + " locked=" + locked + " result=" + result);

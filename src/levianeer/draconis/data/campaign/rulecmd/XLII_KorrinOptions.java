@@ -49,7 +49,7 @@ public class XLII_KorrinOptions extends BaseCommandPlugin {
 
     /** Matches this option's former order value in its XLII_KorrinTalkOptions options-column row. */
     private static final String ARCHIVE_HINT_OPTION_ID = "korrin_archive_hint_open";
-    private static final String ARCHIVE_HINT_LABEL = "Ask about the tooling marks";
+    private static final String ARCHIVE_HINT_LABEL = "Ask about what's under Kori";
     private static final int ARCHIVE_HINT_OPTION_ORDER = 87;
 
     @Override

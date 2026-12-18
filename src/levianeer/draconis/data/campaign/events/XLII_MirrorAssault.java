@@ -30,10 +30,12 @@ import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.util.Misc;
 import levianeer.draconis.data.campaign.fleet.DraconisAICoreFleetInflater;
 import levianeer.draconis.data.campaign.intel.blind_eye.BlindEyeQuestMission;
+import levianeer.draconis.data.campaign.intel.fafnir.FafnirAccessMissionIntel;
 import levianeer.draconis.data.campaign.intel.longsight.LongsightQuestMission;
 import levianeer.draconis.data.campaign.intel.longsight.OfficeReferralMission;
 import levianeer.draconis.data.campaign.intel.longsight.ShapesOfOldMission;
 import levianeer.draconis.data.campaign.intel.longsight.XLII_LongsightOfficerPlugin;
+import levianeer.draconis.data.campaign.intel.waste_not.WasteNotMission;
 import levianeer.draconis.data.scripts.skills.XLII_EchoIllusionEffect;
 import levianeer.draconis.data.scripts.world.systems.XLII_System;
 import org.apache.log4j.Logger;
@@ -79,7 +81,7 @@ public class XLII_MirrorAssault {
     }
 
     /** Sector memory - fires the quest-failure/hostility consequence exactly once. */
-    private static final String MEM_HOSTILE_DECLARED = "$XLII_mirrorAssaultHostileDeclared";
+    public static final String MEM_HOSTILE_DECLARED = "$XLII_mirrorAssaultHostileDeclared";
 
     /** Set once all three arrays are actually destroyed (i.e. raided, not just guard-cleared). */
     public static final String MEM_ALL_DESTROYED = "$XLII_mirrorAllDestroyed";
@@ -168,6 +170,16 @@ public class XLII_MirrorAssault {
         market.setPrimaryEntity(mirror);
         market.setHidden(true);
         mirror.setMarket(market);
+    }
+
+    /** Backfills hidden raid markets on existing saves created before addRaidMarket() existed. */
+    public static void ensureRaidMarkets() {
+        for (String entityId : ENTITY_ID.values()) {
+            SectorEntityToken mirror = Global.getSector().getEntityById(entityId);
+            if (mirror != null && mirror.getMarket() == null) {
+                addRaidMarket(mirror);
+            }
+        }
     }
 
     /**
@@ -447,7 +459,27 @@ public class XLII_MirrorAssault {
             guard.despawn();
         }
 
-        dialog.setPlugin(new RuleBasedInteractionDialogPluginImpl("XLII_mirror_" + key + "_guard_down"));
+        // FIDConfig.dismissOnLeave = true is already closing the combat dialog, so wait until
+        // it finishes dismissing before opening the guard-down briefing on the array entity.
+        final String trigger = "XLII_mirror_" + key + "_guard_down";
+        final String entityId = ENTITY_ID.get(key);
+        Global.getSector().addTransientScript(new EveryFrameScript() {
+            private boolean done = false;
+
+            @Override public boolean isDone() { return done; }
+            @Override public boolean runWhilePaused() { return true; }
+
+            @Override
+            public void advance(float amount) {
+                if (done || Global.getSector().getCampaignUI().isShowingDialog()) return;
+                done = true;
+                SectorEntityToken target = entityId != null
+                        ? Global.getSector().getEntityById(entityId) : null;
+                if (target == null) target = Global.getSector().getPlayerFleet();
+                Global.getSector().getCampaignUI().showInteractionDialog(
+                        new RuleBasedInteractionDialogPluginImpl(trigger), target);
+            }
+        });
     }
 
     /**
@@ -522,5 +554,11 @@ public class XLII_MirrorAssault {
 
         BlindEyeQuestMission blindEye = (BlindEyeQuestMission) intel.getFirstIntel(BlindEyeQuestMission.class);
         if (blindEye != null) blindEye.failForMirrorAssault();
+
+        WasteNotMission wasteNot = (WasteNotMission) intel.getFirstIntel(WasteNotMission.class);
+        if (wasteNot != null) wasteNot.failForMirrorAssault();
+
+        FafnirAccessMissionIntel fafnirAccess = FafnirAccessMissionIntel.get();
+        if (fafnirAccess != null) fafnirAccess.endImmediately();
     }
 }

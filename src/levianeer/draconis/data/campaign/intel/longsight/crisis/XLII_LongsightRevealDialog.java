@@ -35,14 +35,12 @@ public class XLII_LongsightRevealDialog implements InteractionDialogPlugin {
 
         text.addPara(
             "It is clear that your failure to destroy what was buried under Kori has set in motion something " +
-            "that lays claim to the entire world. Whatever [LONGSIGHT] has been doing with the access it was given, " +
+            "that lays claim to the Sector. Whatever [LONGSIGHT] has been doing with the tether you failed to sever, " +
             "it stopped needing to hide it some time ago."
         );
 
         OptionPanelAPI opts = dialog.getOptionPanel();
-        // TODO: Remove this before before release, but it's funny :sob:
-        // "With this character's death, the thread of prophecy is severed. Restore a saved game to restore the weave of fate,"
-        opts.addOption("Persist in the doomed world you have created.", OPT_CLOSE);
+        opts.addOption("Understood", OPT_CLOSE);
     }
 
     @Override

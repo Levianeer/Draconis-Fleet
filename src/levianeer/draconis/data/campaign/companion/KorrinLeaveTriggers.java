@@ -94,7 +94,7 @@ public class KorrinLeaveTriggers {
 
             if (!trigger.topic.isEmpty()) {
                 if (!hasQueued(trigger.id)) {
-                    if (KorrinTopicQueue.queue(trigger.topic)) markQueued(trigger.id);
+                    if (KorrinTopicQueue.queueForcedPopup(trigger.topic)) markQueued(trigger.id);
                     continue;
                 }
                 if (KorrinTopicQueue.isPending(trigger.topic)
@@ -115,6 +115,15 @@ public class KorrinLeaveTriggers {
             markFired(trigger.id);
             log.info("Draconis: Korrin leave trigger '" + trigger.id + "' fired (" + trigger.action + ")");
         }
+    }
+
+    /** True if {@code topicId} is attached to a declared leave trigger and must bypass mute. */
+    public static boolean isLeaveTopic(String topicId) {
+        if (topicId == null || topicId.isEmpty()) return false;
+        for (Trigger trigger : getTriggers().values()) {
+            if (topicId.equals(trigger.topic)) return true;
+        }
+        return false;
     }
 
     private static Map<String, Trigger> getTriggers() {

@@ -142,8 +142,14 @@ public class KorrinTopicQueue {
      */
     public static boolean isFlagSet(String flag) {
         if (flag == null || flag.isEmpty()) return false;
-        return Global.getSector().getMemoryWithoutUpdate().getBoolean(flag)
-                || Global.getSector().getPlayerPerson().getMemoryWithoutUpdate().getBoolean(flag);
+        if (isRawFlagSet(flag)) return true;
+        String alt = flag.startsWith("$") ? flag.substring(1) : "$" + flag;
+        return isRawFlagSet(alt);
+    }
+
+    private static boolean isRawFlagSet(String key) {
+        return Global.getSector().getMemoryWithoutUpdate().getBoolean(key)
+                || Global.getSector().getPlayerPerson().getMemoryWithoutUpdate().getBoolean(key);
     }
 
     /** True if {@code topic} declares an {@code expire} flag and that flag is currently set. */
@@ -282,6 +288,19 @@ public class KorrinTopicQueue {
     }
 
     /**
+     * Queues a mandatory leave-trigger popup straight into {@code pending}, bypassing mute
+     * so muting alerts cannot indefinitely block Korrin's permanent departure.
+     */
+    public static boolean queueForcedPopup(String topicId) {
+        if (!isKnownTopic(topicId)) return false;
+        if (!KorrinCompanion.isAboard()) return false;
+        if (contains(PENDING_KEY, topicId)) return true;
+        remove(BACKLOG_KEY, topicId);
+        add(PENDING_KEY, topicId);
+        return true;
+    }
+
+    /**
      * Highest-priority BARK-tier topic sitting in the backlog, or null.
      * <p>
      * Barks never become backlog options - see {@code XLII_KorrinOptions.addBacklogOptions} - so
@@ -322,6 +341,13 @@ public class KorrinTopicQueue {
         if (!contains(PENDING_KEY, topicId)) return;
         remove(PENDING_KEY, topicId);
         add(BACKLOG_KEY, topicId);
+    }
+
+    /** Moves every pending popup to the backlog (used when Korrin returns to Ring-Port). */
+    public static void deferAllPending() {
+        for (String id : new ArrayList<>(get(PENDING_KEY))) {
+            defer(id);
+        }
     }
 
     /** Topic has been delivered - drop it from both lists. */

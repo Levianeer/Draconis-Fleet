@@ -107,6 +107,8 @@ public class KorrinCommentScript implements EveryFrameScript {
         } else if (state == KorrinCompanion.State.ABOARD_RESERVE && onRoster) {
             // Added back by something outside this system (console, another mod). Follow it.
             KorrinCompanion.takeCommand();
+        } else if (state == KorrinCompanion.State.ABOARD_OFFICER) {
+            KorrinCompanion.checkFirstCommand();
         }
     }
 
@@ -119,6 +121,7 @@ public class KorrinCommentScript implements EveryFrameScript {
         if (KorrinTopicQueue.isPending(lastShownTopic)) {
             KorrinTopicQueue.defer(lastShownTopic);
         }
+        KorrinTopicQueue.clearCurrentTopic();
         lastShownTopic = null;
     }
 
@@ -128,8 +131,9 @@ public class KorrinCommentScript implements EveryFrameScript {
         String topicId = KorrinTopicQueue.peekPending();
         if (topicId == null) return;
 
-        // Anything queued before the player muted him still gets read, just from the backlog.
-        if (KorrinRateLimit.isMuted()) {
+        // Anything queued before the player muted him still gets read, just from the backlog,
+        // except mandatory leave-trigger popups which must fire immediately.
+        if (KorrinRateLimit.isMuted() && !KorrinLeaveTriggers.isLeaveTopic(topicId)) {
             KorrinTopicQueue.defer(topicId);
             return;
         }

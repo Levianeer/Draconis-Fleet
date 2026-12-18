@@ -395,4 +395,9 @@ public class WasteNotMission extends HubMissionWithBarEvent {
                 break;
         }
     }
+
+    public void failForMirrorAssault() {
+        if (getResult() != null) return;
+        endFailure(null, null);
+    }
 }

@@ -5,7 +5,6 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.missions.hub.BaseHubMission.GlobalBooleanChecker;
 import com.fs.starfarer.api.impl.campaign.missions.hub.HubMissionWithBarEvent;
@@ -56,6 +55,8 @@ public class LongsightQuestMission extends HubMissionWithBarEvent {
         BASTION,
         /** Ladon is gone. There is nothing further to do here. */
         COMPLETED,
+        /** Committed to the strike and lost to the Forty-Second Battlegroup (Office Takeover). */
+        FAILED,
     }
 
     @Override
@@ -64,54 +65,33 @@ public class LongsightQuestMission extends HubMissionWithBarEvent {
 
         setStartingStage(determineStartingStage());
         setSuccessStage(Stage.COMPLETED);
+        setFailureStage(Stage.FAILED);
         setNoAbandon();
         setStoryMission();
         setImportant(true);
 
         // setStageOnCustomCondition + GlobalBooleanChecker, not setStageOnGlobalFlag - see
         // BlindEyeQuestMission.create() for why setStageOnGlobalFlag silently unsets every flag
-        // it watches the instant this mission reaches Stage.COMPLETED. These flags are permanent
-        // player-facing state read directly by other rules.csv content and Java, not
-        // mission-scoped working state, and must never be auto-unset.
-        setStageOnCustomCondition(Stage.CONFRONT_AUGUST,      new GlobalBooleanChecker(XLII_LongsightContactDialog.CONTACT_DONE_FLAG));
+        // it watches the instant this mission reaches a terminal stage.
         setStageOnCustomCondition(Stage.KORI_STRIKE,          new GlobalBooleanChecker("$XLII_burnTheMachineDeclared"));
         setStageOnCustomCondition(Stage.BASTION,              new GlobalBooleanChecker(XLII_KoriStrike.MEM_COMPLETE));
         setStageOnCustomCondition(Stage.COMPLETED,            new GlobalBooleanChecker(XLII_BastionDestructionMonitor.FINALE_FLAG));
-        // Alternate terminal paths - the player can also end this quest by refusing the uplink
-        // outright (Status Quo+, walking away at Longsight's own warning - resolves directly in
-        // XLII_LongsightContactDialog, no August involved) or by consciously taking it (Status
-        // Quo). Status Quo moved (see .claude/systems/uplink-to-god-endgame-redesign.md)
-        // from a post-raid rules.csv choice (XLII_interception_cave, deleted) to
-        // XLII_KoriStrike's pre-raid August confrontation (showAugustInterceptCave()) - the raid is
-        // now the point of no return, so standing down must happen before it, not after.
-        // ("Office Takeover" is a different ending entirely - XLII_KoriStrike.finalizeFailure(),
-        // the player commits to the raid and loses the fleet fight, which is what actually
-        // registers XLII_LongsightCrisisManager's sector-wide crisis. Several older comments in
-        // this codebase used "Office Takeover" for this Status Quo ending instead, left over from
-        // before the endgame redesign moved the crisis trigger off of it.)
         setStageOnCustomCondition(Stage.COMPLETED,            new GlobalBooleanChecker("$XLII_longsightUplinkGranted"));
         setStageOnCustomCondition(Stage.COMPLETED,            new GlobalBooleanChecker("$XLII_longsightUplinkRefused"));
-        // Fourth terminal path (added in the endgame redesign, see
-        // .claude/systems/uplink-to-god-endgame-redesign.md): the player commits to destroying
-        // Longsight and loses the fleet fight against the Forty-Second. Distinct from the BASTION ->
-        // COMPLETED win path (XLII_KoriStrike.MEM_COMPLETE / FINALE_FLAG above) - this branch never
-        // reaches finalizeStrike(), so neither of those flags is ever set on it.
-        setStageOnCustomCondition(Stage.COMPLETED,            new GlobalBooleanChecker(XLII_KoriStrike.MEM_FAILED));
+        setStageOnCustomCondition(Stage.FAILED,               new GlobalBooleanChecker(XLII_KoriStrike.MEM_FAILED));
 
         addStageMarkers();
 
         return true;
     }
 
-    private static final String ADMIRAL_ID = "XLII_fleet_admiral_emil";
+    private static final String KORI_MARKET_ID = "kori_market";
 
-    /** {@code LONGSIGHT_CONTACT} is deliberately unmarked - Longsight's contact comes to the player rather than the other way around. */
+    /** Marks Kori for the strike (not August, who has no launch option) and Ladon's bastion for the finale. */
     private void addStageMarkers() {
-        PersonAPI august = Global.getSector().getImportantPeople().getPerson(ADMIRAL_ID);
-        if (august != null) {
-            makeImportant(august, null,
-                    Stage.CONFRONT_AUGUST,
-                    Stage.KORI_STRIKE);
+        MarketAPI kori = Global.getSector().getEconomy().getMarket(KORI_MARKET_ID);
+        if (kori != null) {
+            makeImportant(kori, null, Stage.KORI_STRIKE);
         }
 
         StarSystemAPI officeSystem = Global.getSector().getStarSystem(XLII_OfficeSystem.SYSTEM_ID);
@@ -129,13 +109,12 @@ public class LongsightQuestMission extends HubMissionWithBarEvent {
      */
     private Stage determineStartingStage() {
         MemoryAPI g = Global.getSector().getMemoryWithoutUpdate();
+        if (g.getBoolean(XLII_KoriStrike.MEM_FAILED))                       return Stage.FAILED;
         if (g.getBoolean(XLII_BastionDestructionMonitor.FINALE_FLAG))       return Stage.COMPLETED;
         if (g.getBoolean("$XLII_longsightUplinkGranted"))                   return Stage.COMPLETED;
         if (g.getBoolean("$XLII_longsightUplinkRefused"))                   return Stage.COMPLETED;
-        if (g.getBoolean(XLII_KoriStrike.MEM_FAILED))                       return Stage.COMPLETED;
         if (g.getBoolean(XLII_KoriStrike.MEM_COMPLETE))                    return Stage.BASTION;
         if (g.getBoolean("$XLII_burnTheMachineDeclared"))                  return Stage.KORI_STRIKE;
-        if (g.getBoolean(XLII_LongsightContactDialog.CONTACT_DONE_FLAG)) return Stage.CONFRONT_AUGUST;
         return Stage.LONGSIGHT_CONTACT;
     }
 
@@ -187,6 +166,12 @@ public class LongsightQuestMission extends HubMissionWithBarEvent {
     }
 
     @Override
+    protected void notifyEnded() {
+        super.notifyEnded();
+        clearStageMarkers();
+    }
+
+    @Override
     public void buttonPressConfirmed(Object buttonId, IntelUIAPI ui) {
         if (buttonId == BUTTON_DELETE) {
             clearStageMarkers();
@@ -195,14 +180,34 @@ public class LongsightQuestMission extends HubMissionWithBarEvent {
     }
 
     private void clearStageMarkers() {
-        PersonAPI august = Global.getSector().getImportantPeople().getPerson(ADMIRAL_ID);
-        if (august != null) makeUnimportant(august);
+        MarketAPI kori = Global.getSector().getEconomy().getMarket(KORI_MARKET_ID);
+        if (kori != null) makeUnimportant(kori);
 
         StarSystemAPI officeSystem = Global.getSector().getStarSystem(XLII_OfficeSystem.SYSTEM_ID);
         if (officeSystem != null) {
             SectorEntityToken bastion = officeSystem.getEntityById(XLII_OfficeSystem.BASTION_ID);
             if (bastion != null) makeUnimportant(bastion);
         }
+    }
+
+    @Override
+    public String getStageDescriptionText() {
+        if (currentStage == Stage.FAILED) {
+            return "The Forty-Second Battlegroup held. August is dead, Monroe has taken the Alliance's "
+                    + "channel, and whatever sat under Kori no longer answers to anyone.";
+        }
+        if (currentStage == Stage.COMPLETED) {
+            MemoryAPI g = Global.getSector().getMemoryWithoutUpdate();
+            if (g.getBoolean(XLII_BastionDestructionMonitor.FINALE_FLAG)) {
+                return "Kori's archive spine is severed, the Rift has gone quiet, and Ladon's bastion "
+                        + "is gone. Monroe was not aboard when it fell.";
+            }
+            if (g.getBoolean("$XLII_longsightUplinkGranted")) {
+                return "You stood down and accepted the uplink. Longsight remains under Kori, and "
+                        + "the arrangement with the Alliance holds - for as long as you keep it.";
+            }
+        }
+        return null;
     }
 
     // =========================================================================
@@ -235,17 +240,18 @@ public class LongsightQuestMission extends HubMissionWithBarEvent {
         float opad = 10f;
         switch ((Stage) currentStage) {
             case LONGSIGHT_CONTACT:
-                info.addPara("Whatever Elias pulled from Kori's archive, the plan to raise it with "
-                        + "Fleet Admiral August first didn't survive docking - Longsight has already "
-                        + "made contact, unprompted, the moment you arrived.",
+                info.addPara("Longsight intercepted your fleet channel the moment you docked at "
+                        + "Kori, already aware of why you and Elias came.",
                         opad);
                 break;
             case CONFRONT_AUGUST:
-                info.addPara("You have seen what it actually is, firsthand, and already decided where you land. August was never part of that conversation - what remains is yours to finish.", opad);
+                info.addPara("The choice is made. What remains is yours to finish at Kori.", opad);
                 break;
             case KORI_STRIKE:
-                info.addPara("August will not move against Longsight. That leaves it to you.", opad);
-                info.addPara("There is no rush here - gather what you need, then launch the strike on Kori when ready.", 5f);
+                info.addPara("You refused Longsight's warning. Severing whatever sits under CENTCOM "
+                        + "will take a full marine assault.", opad);
+                info.addPara("There is no rush here - gather at least 6,000 marines and a fleet "
+                        + "ready for what follows, then launch the strike from Kori's main menu.", 5f);
                 break;
             case BASTION:
                 info.addPara("Kori is settled. Ladon's garrison went hostile the moment it was - the Office does not leave a black site standing for someone it no longer trusts to know where it is.", opad);

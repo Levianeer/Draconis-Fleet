@@ -91,7 +91,12 @@ public class KorrinTalkMenu {
         // by the time this returns the panel is fully built and every offer() has landed.
         FireAll.fire(ruleId, dialog, memoryMap, OPTIONS_TRIGGER);
 
-        if (hand.isEmpty()) drawHand();
+        Set<String> liveIds = new LinkedHashSet<>();
+        for (KorrinTopicDraw.Candidate c : registered) {
+            liveIds.add(c.id);
+        }
+        boolean prunedFromHand = hand.retainAll(liveIds);
+        if (hand.isEmpty() || prunedFromHand) drawHand();
 
         for (KorrinTopicDraw.Candidate c : registered) {
             if (!hand.contains(c.id)) dialog.getOptionPanel().removeOption(c.id);

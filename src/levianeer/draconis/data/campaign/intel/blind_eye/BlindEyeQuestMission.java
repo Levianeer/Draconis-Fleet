@@ -432,8 +432,8 @@ public class BlindEyeQuestMission extends HubMissionWithBarEvent {
                 break;
             case DEBRIEF_KORRIN:
                 info.addPara("Ring-Port is secured - off the books, as agreed.", opad);
-                info.addPara("Korrin is still at the station if you want the conversation. It is %s.", 5f, h, "optional");
-                info.addPara("Either way, report to Fleet Admiral August at Kori. You can go straight there now.", 5f);
+                info.addPara("Speak with Korrin at Ring-Port before you go. He is worth bringing aboard your fleet, and what comes next will not move without him.", 5f);
+                info.addPara("Then report to Fleet Admiral August at Kori.", 5f);
                 break;
             case RETURN_TO_AUGUST:
                 if (isRingPortTakenExternally()) {
@@ -441,7 +441,7 @@ public class BlindEyeQuestMission extends HubMissionWithBarEvent {
                 } else {
                     info.addPara("The operation is complete. Report to Fleet Admiral August at Kori.", opad);
                     if (!Global.getSector().getMemoryWithoutUpdate().getBoolean("$XLII_blindEyeVictoryAcked")) {
-                        info.addPara("Korrin is still at Ring-Port if you want that conversation. It is %s.", 5f, h, "optional");
+                        info.addPara("Korrin is still stationed at Ring-Port - speak with him and bring him aboard if you want to follow where this leads.", 5f);
                     }
                 }
                 if (!hasCommission()) addCommissionLine(info, 5f);

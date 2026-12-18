@@ -28,11 +28,16 @@ import java.util.Map;
 public class XLII_DeliverRaidReward extends BaseCommandPlugin {
 
     private static final Logger log = Global.getLogger(XLII_DeliverRaidReward.class);
+    private static final String PAID_FLAG = "$XLII_raidRewardPaid";
 
     @Override
     public boolean execute(String ruleId, InteractionDialogAPI dialog,
                            List<Misc.Token> params, Map<String, MemoryAPI> memoryMap) {
         MemoryAPI mem = Global.getSector().getMemoryWithoutUpdate();
+        if (mem.getBoolean(PAID_FLAG)) {
+            log.warn("Draconis: XLII_DeliverRaidReward - already paid, skipping duplicate invocation");
+            return true;
+        }
 
         Object rawCredits = mem.get("$XLII_raidCreditReward");
         Object rawSP = mem.get("$XLII_raidSPReward");
@@ -41,6 +46,8 @@ public class XLII_DeliverRaidReward extends BaseCommandPlugin {
             log.warn("Draconis: XLII_DeliverRaidReward - $XLII_raidCreditReward not set, skipping");
             return false;
         }
+
+        mem.set(PAID_FLAG, true);
 
         float credits = ((Number) rawCredits).floatValue();
         int sp = rawSP != null ? ((Number) rawSP).intValue() : 0;

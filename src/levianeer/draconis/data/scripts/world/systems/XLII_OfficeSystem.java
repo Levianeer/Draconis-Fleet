@@ -33,6 +33,7 @@ import com.fs.starfarer.api.impl.campaign.terrain.MagneticFieldTerrainPlugin.Mag
 import com.fs.starfarer.api.impl.campaign.terrain.StarCoronaTerrainPlugin.CoronaParams;
 import org.lwjgl.util.vector.Vector2f;
 import levianeer.draconis.data.campaign.characters.XLII_PersonHaspelMonroe;
+import levianeer.draconis.data.campaign.events.XLII_KoriStrike;
 
 import java.awt.Color;
 import java.util.Random;
@@ -286,6 +287,30 @@ public class XLII_OfficeSystem implements SectorGeneratorPlugin {
      * is destroyed.
      */
     private void addBastion(StarSystemAPI system, PlanetAPI ladon) {
+        spawnBastion(system, ladon);
+    }
+
+    /**
+     * Restores Ladon's bastion if an exploring player destroyed it before Burn the Machine's
+     * win finale unlocked its scripted destruction, preventing a Chain of Custody softlock.
+     */
+    public static void ensureBastionBeforeFinale() {
+        if (Global.getSector().getMemoryWithoutUpdate().getBoolean(XLII_KoriStrike.MEM_COMPLETE)) {
+            return;
+        }
+        StarSystemAPI system = Global.getSector().getStarSystem(SYSTEM_ID);
+        if (system == null) return;
+        SectorEntityToken existing = system.getEntityById(BASTION_ID);
+        if (existing instanceof CampaignFleetAPI fleet && !fleet.isEmpty() && !fleet.isDespawning()) {
+            return;
+        }
+        SectorEntityToken ladon = system.getEntityById(LADON_ID);
+        if (ladon instanceof PlanetAPI ladonPlanet) {
+            spawnBastion(system, ladonPlanet);
+        }
+    }
+
+    private static void spawnBastion(StarSystemAPI system, PlanetAPI ladon) {
         CampaignFleetAPI bastion = FleetFactoryV3.createEmptyFleet(INTELLIGENCE_OFFICE, FleetTypes.BATTLESTATION, null);
         bastion.setId(BASTION_ID);
 

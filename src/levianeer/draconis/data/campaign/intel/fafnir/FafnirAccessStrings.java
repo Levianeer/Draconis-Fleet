@@ -198,5 +198,6 @@ public class FafnirAccessStrings {
     public static final String INTEL_INSTRUCTION_TT =
             "Dock at Kori Starport inside the Fafnir system to complete the delivery.";
     public static final String INTEL_INSTRUCTION_RP =
-            "Dock at Ring-Port Station inside the Fafnir system to complete the delivery.";
+            "Use the Ring-Port Jump Point to enter Fafnir (the contractor's nav data only resolves "
+            + "that approach), then dock at Ring-Port Station to complete the delivery.";
 }

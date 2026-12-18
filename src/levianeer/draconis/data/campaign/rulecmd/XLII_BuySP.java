@@ -77,13 +77,14 @@ public class XLII_BuySP extends BaseCommandPlugin {
         int storedCycle = mem.contains(KEY_CYCLE) ? (Integer) mem.get(KEY_CYCLE) : -1;
         int count = (storedCycle == currentCycle && mem.contains(KEY_COUNT)) ? (Integer) mem.get(KEY_COUNT) : 0;
 
-        AddRemoveCommodity.addCreditsLossText((int) cost, dialog.getTextPanel());
+        AddRemoveCommodity.addCreditsLossText((int) Math.min(cost, Integer.MAX_VALUE), dialog.getTextPanel());
         Global.getSector().getPlayerFleet().getCargo().getCredits().subtract((float) cost);
         Global.getSector().getPlayerStats().addStoryPoints(1, dialog.getTextPanel(), false);
         Global.getSector().getMemoryWithoutUpdate().set("$XLII_aio_sp_purchased", true);
 
-        mem.set(KEY_CYCLE, currentCycle, 0f);
-        mem.set(KEY_COUNT, count + 1, 0f);
+        // Permanent 2-arg set: 0f expiry drops both keys on the next campaign tick.
+        mem.set(KEY_CYCLE, currentCycle);
+        mem.set(KEY_COUNT, count + 1);
 
         log.info("Draconis: XLII_BuySP - purchase #" + (count + 1) + " this cycle, cost=" + cost);
         return true;

@@ -170,4 +170,10 @@ public class StellarMirrorQuestMission extends HubMissionWithBarEvent {
         }
         return count;
     }
+
+    /** Aborts the contract if Burn the Machine collapses the Rift first. */
+    public void failForBurnTheMachine() {
+        if (getResult() != null) return;
+        endFailure(null, null);
+    }
 }

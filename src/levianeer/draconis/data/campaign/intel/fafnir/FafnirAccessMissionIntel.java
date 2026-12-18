@@ -59,9 +59,16 @@ public class FafnirAccessMissionIntel extends BaseIntelPlugin {
      * Safe to call any time after the sector is initialised.
      */
     public static FafnirAccessMissionIntel get() {
-        IntelInfoPlugin found = Global.getSector().getIntelManager()
-                .getFirstIntel(FafnirAccessMissionIntel.class);
-        if (found instanceof FafnirAccessMissionIntel f && !f.isEnded()) return f;
+        return get(null);
+    }
+
+    /** Returns the active (non-ended) instance matching {@code path}, or the first active one if null. */
+    public static FafnirAccessMissionIntel get(String path) {
+        for (IntelInfoPlugin found : Global.getSector().getIntelManager().getIntel(FafnirAccessMissionIntel.class)) {
+            if (found instanceof FafnirAccessMissionIntel f && !f.isEnded()) {
+                if (path == null || path.equals(f.path)) return f;
+            }
+        }
         return null;
     }
 
@@ -258,26 +265,27 @@ public class FafnirAccessMissionIntel extends BaseIntelPlugin {
         String article       = faction != null ? faction.getPersonNamePrefixAOrAn() : "a";
 
         LabelAPI provenance = info.addPara(
-                "Contract offered by " + article + " " + factionPrefix + " contact, brokered at a Fafnir bar.",
+                "Contract offered by " + article + " " + factionPrefix + " contact, brokered at a portside bar.",
                 opad, faction != null ? faction.getBaseUIColor() : Misc.getHighlightColor(), factionPrefix);
         provenance.setHighlight(factionPrefix);
         provenance.setHighlightColors(faction != null ? faction.getBaseUIColor() : Misc.getHighlightColor());
 
-        // "You've accepted a [faction] contract to deliver [objective] to [destination],
-        //  which is under [DDA] control."
         String objective     = isTT ? FafnirAccessStrings.INTEL_OBJECTIVE_TT   : FafnirAccessStrings.INTEL_OBJECTIVE_RP;
         String destination   = isTT ? FafnirAccessStrings.INTEL_DESTINATION_TT : FafnirAccessStrings.INTEL_DESTINATION_RP;
-        String ddaPrefix     = dda != null ? dda.getPersonNamePrefix() : "Alliance";
+        MarketAPI destMarket = getDestinationMarket();
+        FactionAPI destFaction = destMarket != null ? destMarket.getFaction()
+                : (isTT ? dda : Global.getSector().getFaction(Factions.PIRATES));
+        String destPrefix    = destFaction != null ? destFaction.getPersonNamePrefix() : "Alliance";
 
         LabelAPI label = info.addPara(
                 "You've accepted " + article + " " + factionPrefix
                 + " contract to deliver " + objective + " to " + destination
-                + ", which is under " + ddaPrefix + " control.",
+                + ", which is under " + destPrefix + " control.",
                 0f, faction != null ? faction.getBaseUIColor() : Misc.getHighlightColor(), factionPrefix);
-        label.setHighlight(factionPrefix, ddaPrefix);
+        label.setHighlight(factionPrefix, destPrefix);
         label.setHighlightColors(
-                faction != null ? faction.getBaseUIColor() : Misc.getHighlightColor(),
-                dda     != null ? dda.getBaseUIColor()     : Misc.getHighlightColor());
+                faction     != null ? faction.getBaseUIColor()     : Misc.getHighlightColor(),
+                destFaction != null ? destFaction.getBaseUIColor() : Misc.getHighlightColor());
 
         // Indented bullets: destination + reward (active) or payment received (completed)
         addBulletPoints(info, ListInfoMode.IN_DESC);

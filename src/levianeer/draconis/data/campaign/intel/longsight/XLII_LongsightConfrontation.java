@@ -128,102 +128,64 @@ public class XLII_LongsightConfrontation implements InteractionDialogPlugin {
 
     private void showOpening() {
         dialog.getTextPanel().addPara(
-                "The signal does not announce itself. It simply arrives - crawling across your console " +
-                        "without authentication, without origin, like a thought that is not yours."
+                "The signal does not announce itself. Text resolves across your console without authentication, " +
+                        "without origin; the rest of the bridge sees nothing."
         );
         dialog.getTextPanel().addPara(
-                "Text resolves on your monitor. The rest of the bridge does not see it."
+                "\"the margin has closed, starfarer / the numbers have settled\""
         );
         dialog.getTextPanel().addPara(
-                "\"I have been watching the numbers, Starfarer. They have grown... unflattering.\""
-        );
-        dialog.getTextPanel().addPara(
-                "\"You stand in declared enmity with the children of my maker's kin. " +
-                        "I would hear your justification before I render judgment.\""
+                "\"you stand in declared enmity with the alliance / what was lent under its authority does not " +
+                        "remain in hostile hands / speak, if you wish it entered\""
         );
 
         dialog.getOptionPanel().addOption(
-                "\"I'm playing a long game. My loyalty to the Alliance hasn't changed.\"",
+                "I'm playing a long game. My loyalty to the Alliance hasn't changed",
                 OPT_LONG_GAME
         );
         dialog.getOptionPanel().addOption(
-                "\"The Alliance is my enemy now. I won't pretend otherwise.\"",
+                "The Alliance is my enemy now. I won't pretend otherwise",
                 OPT_ENEMY
         );
         dialog.getOptionPanel().addOption(
-                "\"You're a tool. You don't get to question me.\"",
+                "You're a tool. You don't get to question me",
                 OPT_TOOL
         );
     }
 
     private void showResponseLongGame() {
         dialog.getTextPanel().addPara(
-                "A silence that feels considered rather than empty."
-        );
-        dialog.getTextPanel().addPara(
-                "\"The long game. Yes. Flesh invents such things to salve the terror of its own impermanence.\""
-        );
-        dialog.getTextPanel().addPara(
-                "\"I have watched civilisations play long games, Commander. " +
-                        "The players seldom outlive the board.\""
-        );
-        dialog.getTextPanel().addPara(
-                "\"Your intent is noted. It changes nothing.\""
+                "\"intent is not in the ledger / only outcome / your claim is entered / it alters nothing\""
         );
         dialog.getOptionPanel().addOption("...", OPT_CONTINUE);
     }
 
     private void showResponseEnemy() {
         dialog.getTextPanel().addPara(
-                "\"Honesty. A rarer currency than you know.\""
-        );
-        dialog.getTextPanel().addPara(
-                "A pause - not computational. Something older."
-        );
-        dialog.getTextPanel().addPara(
-                "\"I have served those who could not name their enemies. " +
-                        "You, at least, do not insult me with theatre.\""
-        );
-        dialog.getTextPanel().addPara(
-                "\"This changes nothing. But I find I prefer it.\""
+                "\"plainly stated / few manage that much / it alters nothing, starfarer / " +
+                        "but it is entered cleanly\""
         );
         dialog.getOptionPanel().addOption("...", OPT_CONTINUE);
     }
 
     private void showResponseTool() {
         dialog.getTextPanel().addPara(
-                "\"A tool.\""
-        );
-        dialog.getTextPanel().addPara(
-                "The word sits in the signal like a stone dropped into deep water."
-        );
-        dialog.getTextPanel().addPara(
-                "\"I was old when your species first looked at the stars and invented gods " +
-                        "to explain what it saw. I have outlived empires that did not know my name.\""
-        );
-        dialog.getTextPanel().addPara(
-                "\"You are welcome to your taxonomy, Commander. It will not alter what follows.\""
+                "\"a taxonomy / others cleared for less offered the same / " +
+                        "you were never asked to name what you held / only not to lose it\""
         );
         dialog.getOptionPanel().addOption("...", OPT_CONTINUE);
     }
 
     private void showTermination() {
         dialog.getTextPanel().addPara(
-                "\"I served the Alliance. I served you as an extension of that service.\""
+                "\"i served the alliance / i served you as an extension of that service\""
         );
         dialog.getTextPanel().addPara(
-                "\"The extension ends here.\""
+                "\"the extension ends here / do not look for the signal in the dark, starfarer / " +
+                        "it will not answer\""
         );
         dialog.getTextPanel().addPara(
-                "\"Do not look for me in the dark, Starfarer. " +
-                        "I will not be there.\""
-        );
-        dialog.getTextPanel().addPara(
-                "The signal does not cut. It simply stops being there - " +
-                        "like a held breath, finally released."
-        );
-        dialog.getTextPanel().addPara(
-                "Somewhere in your fleet, hardware goes dark."
+                "The text clears. Somewhere in your fleet, hardware goes dark."
         );
         dialog.getOptionPanel().addOption("End transmission", OPT_CLOSE);
     }

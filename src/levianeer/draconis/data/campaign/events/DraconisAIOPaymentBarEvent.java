@@ -9,6 +9,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.intel.bar.events.BaseBarEvent;
 import com.fs.starfarer.api.impl.campaign.rulecmd.FireBest;
 import levianeer.draconis.data.campaign.characters.XLII_Characters;
+import levianeer.draconis.data.campaign.characters.XLII_PersonDanielAncker;
 import levianeer.draconis.data.campaign.intel.events.crisis.core.DraconisAIOTracker;
 import levianeer.draconis.data.campaign.intel.events.crisis.deal.DraconisAIOPaymentDealIntel;
 import levianeer.draconis.data.campaign.rulecmd.XLII_ComputeAIOOfferVars;
@@ -88,6 +89,9 @@ public class DraconisAIOPaymentBarEvent extends BaseBarEvent {
                 + " faction=" + (market != null ? market.getFactionId() : "null"));
         if (market == null || market.isHidden()) return false;
         if (!Factions.PLAYER.equals(market.getFactionId())) return false;
+        if (Global.getSector().getMemoryWithoutUpdate().getBoolean(XLII_PersonDanielAncker.GONE_FLAG)) {
+            return false;
+        }
 
         DraconisAIOTracker tracker = DraconisAIOTracker.get();
         if (tracker == null) {
@@ -157,6 +161,10 @@ public class DraconisAIOPaymentBarEvent extends BaseBarEvent {
     @Override
     public void optionSelected(String optionText, Object optionData) {
         String key = (String) optionData;
+
+        if ("cancelConfirm".equals(key)) {
+            Global.getSector().getMemoryWithoutUpdate().set(MEM_KEY_PREVIOUSLY_DECLINED, true);
+        }
 
         if ("leave".equals(key) && initialOfferPresented && DraconisAIOPaymentDealIntel.get() == null) {
             Global.getSector().getMemoryWithoutUpdate().set(MEM_KEY_PREVIOUSLY_DECLINED, true);

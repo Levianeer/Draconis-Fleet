@@ -1,8 +1,10 @@
 package levianeer.draconis.data.campaign.intel.longsight;
 
 import com.fs.starfarer.api.EveryFrameScript;
+import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.characters.OfficerDataAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
@@ -94,6 +96,7 @@ public class XLII_LongsightWatchdog implements EveryFrameScript {
             if (rel <= WARNING_THRESHOLD
                     && !Global.getSector().getMemoryWithoutUpdate().getBoolean(WARNING_FLAG)) {
                 fireWarning(rel);
+                return;
             }
 
             if (rel > HOSTILE_THRESHOLD) return;
@@ -137,26 +140,33 @@ public class XLII_LongsightWatchdog implements EveryFrameScript {
     }
 
     private void fireWarning(float rel) {
+        if (Global.getCurrentState() != GameState.CAMPAIGN) return;
+        CampaignUIAPI ui = Global.getSector().getCampaignUI();
+        if (ui == null || ui.isShowingDialog()) return;
+
         log.info("Draconis: Longsight early warning triggered (Draconis rep: " + rel
                 + "). Grace period of " + (int) WARNING_COOLDOWN_DAYS + " days begins upon dismissal.");
 
-        Global.getSector().getCampaignUI().showInteractionDialog(
+        ui.showInteractionDialog(
                 new XLII_LongsightWarning(),
                 Global.getSector().getPlayerFleet()
         );
     }
 
     private void fireConfrontation() {
+        if (Global.getCurrentState() != GameState.CAMPAIGN) return;
+        CampaignUIAPI ui = Global.getSector().getCampaignUI();
+        if (ui == null || ui.isShowingDialog()) return;
+
         float rel = Global.getSector().getFaction(DRACONIS_FACTION_ID)
                 .getRelationship(Factions.PLAYER);
         log.info("Draconis: Longsight confrontation triggered (Draconis rep: " + rel + ")");
 
-        Global.getSector().getMemoryWithoutUpdate().set(CONFRONTATION_FLAG, true);
-        done = true;
-
-        Global.getSector().getCampaignUI().showInteractionDialog(
+        if (ui.showInteractionDialog(
                 new XLII_LongsightConfrontation(),
-                Global.getSector().getPlayerFleet()
-        );
+                Global.getSector().getPlayerFleet())) {
+            Global.getSector().getMemoryWithoutUpdate().set(CONFRONTATION_FLAG, true);
+            done = true;
+        }
     }
 }

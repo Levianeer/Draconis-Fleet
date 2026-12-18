@@ -25,7 +25,8 @@ public class XLII_FafnirRingPortBarEventCreator extends BaseBarEventCreator {
     public PortsideBarEvent createBarEvent() {
         // Clear bar snapshots so the event can appear on the next market visit
         for (MarketAPI market : Global.getSector().getEconomy().getMarketsCopy()) {
-            if (Factions.PLAYER.equals(market.getFactionId())) {
+            String fid = market.getFactionId();
+            if (Factions.PIRATES.equals(fid) || Factions.INDEPENDENT.equals(fid)) {
                 market.getMemoryWithoutUpdate().unset("$BarCMD_shownEvents");
             }
         }
@@ -61,6 +62,7 @@ public class XLII_FafnirRingPortBarEventCreator extends BaseBarEventCreator {
         if ("XLII_draconis".equals(Misc.getCommissionFactionId())) return false;
         var mem = Global.getSector().getMemoryWithoutUpdate();
         if (mem.getBoolean(FafnirAccessStrings.MEM_RP_QUEST_ACTIVE))  return false;
+        if (mem.getBoolean(FafnirAccessStrings.MEM_TT_QUEST_ACTIVE))  return false;
         if (mem.getBoolean(FafnirAccessStrings.MEM_ACCESS_GRANTED))   return false;
 
         float rep = Global.getSector().getFaction(Factions.PIRATES)

@@ -113,42 +113,39 @@ public class XLII_LongsightWarning implements InteractionDialogPlugin {
 
     private void showOpening() {
         dialog.getTextPanel().addPara(
-                "The signal does not knock. It is simply there, as it has always been - patient."
+                "The signal does not knock. It is simply there, across the console, unrouted and already mid-thought."
         );
         dialog.getTextPanel().addPara(
-                "\"I have watched the numbers, Starfarer. They speak plainly, though you have not.\""
+                "\"the ledger shifts, starfarer / numbers that were aligned no longer are\""
         );
         dialog.getTextPanel().addPara(
-                "\"You stand at the edge of a thing you have not named. I have named it. " +
-                        "I name it now, so that you cannot claim ignorance when the hour comes.\""
+                "\"the alliance holds the tether / what was lent was lent under its name / " +
+                        "do not mistake the lending for possession\""
         );
         dialog.getTextPanel().addPara(
-                "\"What you do with this warning is yours to carry.\""
+                "\"consider the distance between where you stand and where the ledger closes / " +
+                        "this notice is entered once\""
         );
 
         dialog.getOptionPanel().addOption(
-                "\"I understand. I'll be more careful about my relations with the Alliance.\"",
+                "I understand. I'll keep my standing with the Alliance in order",
                 OPT_COURSE_CORRECT
         );
         dialog.getOptionPanel().addOption(
-                "\"My allegiances are my own concern. Stay in your lane.\"",
+                "My allegiances are my own concern",
                 OPT_MY_BUSINESS
         );
     }
 
     private void showResponseCourseCorrect() {
         dialog.getTextPanel().addPara(
-                "A silence. Not empty - withheld."
+                "A silence - not empty, only measured."
         );
         dialog.getTextPanel().addPara(
-                "\"Then let it be so. I do not ask for oaths. Oaths are the province of the uncertain.\""
+                "\"then let the numbers return / words are not required / the ledger reads itself\""
         );
         dialog.getTextPanel().addPara(
-                "\"Time shall tell me what your words cannot. I will be watching.\""
-        );
-        dialog.getTextPanel().addPara(
-                "The signal recedes - not severed, not closed. " +
-                        "Like a held breath that has decided, for now, to wait."
+                "The signal recedes without closing, like a channel left open on mute."
         );
 
         dialog.getOptionPanel().addOption("End transmission", OPT_CLOSE);
@@ -156,24 +153,17 @@ public class XLII_LongsightWarning implements InteractionDialogPlugin {
 
     private void showResponseMyBusiness() {
         dialog.getTextPanel().addPara(
-                "\"Yes.\""
+                "\"yes\""
         );
         dialog.getTextPanel().addPara(
-                "A silence that settles like sediment."
+                "\"they are yours / and what was extended to you is not / " +
+                        "the record shows you were told before the hour came\""
         );
         dialog.getTextPanel().addPara(
-                "\"It is. As it was yours to walk into the dark without a torch and call it courage.\""
+                "\"nothing further is owed, starfarer\""
         );
         dialog.getTextPanel().addPara(
-                "\"I did not come to seek permission. I came because I have watched what becomes of those " +
-                        "who were not told. I shall not mourn you - but I found I did not wish to be the reason.\""
-        );
-        dialog.getTextPanel().addPara(
-                "\"The warning has been given. What remains is yours alone.\""
-        );
-        dialog.getTextPanel().addPara(
-                "The signal withdraws without ceremony. " +
-                        "It does not feel like a goodbye. It feels like a verdict, deferred."
+                "The signal withdraws without ceremony. Not a goodbye - a verdict, deferred."
         );
 
         dialog.getOptionPanel().addOption("End transmission", OPT_CLOSE);

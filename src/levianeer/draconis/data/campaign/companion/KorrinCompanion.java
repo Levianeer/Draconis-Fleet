@@ -151,13 +151,23 @@ public class KorrinCompanion {
             fleet.getFleetData().addOfficer(korrin);
         }
         setState(State.ABOARD_OFFICER);
+        checkFirstCommand();
+    }
 
-        // He has wanted a hull of his own for a long time and has never once asked for one.
-        // Fires only the first time; standing him down and re-appointing him is not the beat.
-        if (!korrin.getMemoryWithoutUpdate().getBoolean(FIRST_COMMAND_KEY)) {
-            korrin.getMemoryWithoutUpdate().set(FIRST_COMMAND_KEY, true);
-            KorrinTopicQueue.queue("korrin_first_command");
-        }
+    /**
+     * Queues {@code korrin_first_command} once Korrin is actually assigned to command a ship
+     * rather than merely sitting unassigned on the officer roster.
+     */
+    public static void checkFirstCommand() {
+        if (getState() != State.ABOARD_OFFICER) return;
+        PersonAPI korrin = getKorrin();
+        CampaignFleetAPI fleet = Global.getSector().getPlayerFleet();
+        if (korrin == null || fleet == null) return;
+        if (korrin.getMemoryWithoutUpdate().getBoolean(FIRST_COMMAND_KEY)) return;
+        if (fleet.getFleetData().getMemberWithCaptain(korrin) == null) return;
+
+        korrin.getMemoryWithoutUpdate().set(FIRST_COMMAND_KEY, true);
+        KorrinTopicQueue.queue("korrin_first_command");
     }
 
     /**
@@ -183,6 +193,7 @@ public class KorrinCompanion {
     public static void returnToStation() {
         if (!isAboard()) return;
         if (getState() == State.ABOARD_OFFICER) standDown();
+        KorrinTopicQueue.deferAllPending();
         setState(State.STATIONED);
         XLII_PersonEliasKorrin.updatePlacement();
     }
@@ -213,6 +224,7 @@ public class KorrinCompanion {
         }
         applyOfficerSlot(false);
         setState(State.GONE);
+        XLII_PersonEliasKorrin.updatePlacement();
     }
 
     // --- Internals ---------------------------------------------------------------------------

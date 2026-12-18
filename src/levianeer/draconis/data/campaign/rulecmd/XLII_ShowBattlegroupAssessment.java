@@ -54,7 +54,7 @@ public class XLII_ShowBattlegroupAssessment extends BaseCommandPlugin {
     public static boolean render(InteractionDialogAPI dialog) {
         if (dialog == null) return false;
         return render(dialog, XLII_KoriStrike.previewBattlegroupFleet(),
-                "Your Comms Officer has partial read on the nearest XLII " +
+                "Your Comms Officer has partial read on the nearest Forty-Second " +
                 "deployment. They recommend you review it before committing.",
                 "Battlegroup");
     }

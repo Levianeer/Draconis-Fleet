@@ -27,7 +27,9 @@ public class XLII_BeginFafnirMission extends BaseCommandPlugin {
         if (params.isEmpty()) return false;
         String arg = params.get(0).getString(memoryMap);
         if ("complete".equals(arg)) {
-            FafnirAccessMissionIntel intel = FafnirAccessMissionIntel.get();
+            String path = params.size() > 1 ? params.get(1).getString(memoryMap) : null;
+            FafnirAccessMissionIntel intel = FafnirAccessMissionIntel.get(path);
+            if (intel == null && path != null) intel = FafnirAccessMissionIntel.get();
             if (intel != null) intel.complete();
             return true;
         }

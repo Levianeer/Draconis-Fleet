@@ -18,6 +18,8 @@ import levianeer.draconis.data.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.RuleBasedInteractionDialogPluginImpl;
 import com.fs.starfarer.api.impl.campaign.FleetInteractionDialogPluginImpl;
 import levianeer.draconis.data.campaign.events.XLII_BastionDestructionMonitor;
+import levianeer.draconis.data.campaign.events.XLII_KoriStrike;
+import levianeer.draconis.data.campaign.events.XLII_MirrorAssault;
 import levianeer.draconis.data.scripts.world.systems.XLII_OfficeGarrisonManager;
 import levianeer.draconis.data.campaign.intel.blind_eye.XLII_OfficeContactMonitor;
 import levianeer.draconis.data.campaign.intel.fafnir.FafnirAccessStrings;
@@ -103,6 +105,7 @@ public class XLII_CampaignPlugin extends BaseCampaignPlugin {
 
             String installationPlanetId = wasteNotMem.getString(WasteNotMission.MEM_INSTALLATION_PLANET_ID);
             if (installationPlanetId != null && installationPlanetId.equals(interactionTarget.getId())
+                    && wasteNotMem.getBoolean("$XLII_wasteNotManifestFound")
                     && !wasteNotMem.getBoolean("$XLII_wasteNotInstallationResolved")) {
                 log.debug("Draconis: Waste Not installation interaction intercepted");
                 return new PluginPick<>(
@@ -211,7 +214,10 @@ public class XLII_CampaignPlugin extends BaseCampaignPlugin {
                 // of the reveal it depends on, regardless of which order a player happens to
                 // finish the two in relative to each other.
                 if (mem.getBoolean("$XLII_officeVettingComplete")
-                        && mem.getBoolean("$XLII_wasteNotComplete")) {
+                        && mem.getBoolean("$XLII_wasteNotComplete")
+                        && XLII_OfficeSystem.isAccessGranted()
+                        && !mem.getBoolean(XLII_KoriStrike.MEM_FAILED)
+                        && !mem.getBoolean(XLII_MirrorAssault.MEM_HOSTILE_DECLARED)) {
                     // First visit plays Monroe's full reveal; every visit after that skips
                     // straight to a short greeting + the standing menu, rather than replaying the
                     // same large reveal paragraph verbatim on every return trip (author request).

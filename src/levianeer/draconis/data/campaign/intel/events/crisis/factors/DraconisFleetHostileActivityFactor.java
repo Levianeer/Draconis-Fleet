@@ -338,8 +338,9 @@ public class DraconisFleetHostileActivityFactor extends BaseHostileActivityFacto
         // No rules.csv rule fires at this beat, so this is queued directly (the Java-call exception
         // in .claude/systems/korrin-companion.md). One-shot, so later escalations aren't re-queued.
         if (!Global.getSector().getMemoryWithoutUpdate().getBoolean("$XLII_korrin_aio_invasion_queued")) {
-            Global.getSector().getMemoryWithoutUpdate().set("$XLII_korrin_aio_invasion_queued", true);
-            KorrinTopicQueue.queue("korrin_aio_invasion");
+            if (KorrinTopicQueue.queue("korrin_aio_invasion")) {
+                Global.getSector().getMemoryWithoutUpdate().set("$XLII_korrin_aio_invasion_queued", true);
+            }
         }
 
         return true;
