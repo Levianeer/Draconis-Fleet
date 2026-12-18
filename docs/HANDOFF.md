@@ -1,6 +1,6 @@
 # Draconis Fleet — Handoff
 
-Closed out: 2026-12-17, at commit `3c8325c` (Fix storyline bugs, ordering gates, and prose across Acts 1-5)
+Closed out: 2026-12-17, at commit `e10693b` (Migrate CLAUDE.md to AGENTS.md and Forebase docs layout)
 
 ## Where we stopped
 - **Storyline Audit & Fixes — Phases 1–4 (`3c8325c`, compiled with 0 `javac` errors & `csv_tool.py validate` OK, NOT yet in-game playtested):**
@@ -11,8 +11,11 @@ Closed out: 2026-12-17, at commit `3c8325c` (Fix storyline bugs, ordering gates,
 - **Docs & Agent Rules Migration:** migrated `CLAUDE.md` → `AGENTS.md`, moved system/story/lore/balance docs into tracked `docs/` (excluded from release zips via `.github/workflows/blacklist.txt`), and added `.claude/skills/closeout/SKILL.md`.
 
 ## Next up
-- **Rebuild `jars/Draconis.jar` in IntelliJ IDEA** (commit separately as `Update Draconis.jar` on `beta`) before in-game testing `3c8325c`.
+- **Storyline Director's Cut & Korrin Writing Pass (`docs/ROADMAP.md`, ahead of Phase 5):**
+  - Dedicated chat & polish pass on Korrin's writing (gifts, vanilla-quest dead-end questions, physical blocking).
+  - Main-story craft polish: Monroe's mid-battle courier escape in `XLII_BurnTheMachineEpilogue`, delayed post-Kori comms timing for Ancker's taunt, tighter `XLII_longsight_august_detour`, ghost-code rework of `XLII_bar_gaterumor_listen`, `XLII_gateOpenLogs` alignment, and 100-rep August portrait dialogue (Option A vs. Option B).
 - **Storyline Phase 5 (`docs/ROADMAP.md`) — Office Takeover Crisis Balance & Epilogue Pass:** fix `XLII_LongsightCrisisManager` unreachable `PLAYER_WINS` condition, tune bastion cadence/pressure math, finish `XLII_LongsightBastionIntel` copy, and add the crisis resolution epilogue.
+- **Rebuild `jars/Draconis.jar` in IntelliJ IDEA** (`Update Draconis.jar` on `beta`) whenever ready to playtest `3c8325c` + upcoming passes.
 - Remaining 0.8.0 tasks: finish station sprites and expand Second-in-Command Signals skill tree (`docs/ROADMAP.md`).
 
 ## Loose threads
