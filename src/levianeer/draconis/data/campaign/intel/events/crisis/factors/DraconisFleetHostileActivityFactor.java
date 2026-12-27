@@ -48,10 +48,10 @@ import static levianeer.draconis.data.campaign.ids.Factions.FORTYSECOND;
 
 /**
  * Registers Draconis as an active colony crisis faction and drives shadow fleet spawning.
- * In the new AIO Tracker architecture, this factor's role is significantly reduced:
- *   - Progress is a fixed nominal value (AIO Tracker is the real mechanic)
+ * In the AIO Tracker architecture, this factor bridges into the vanilla HAE bar:
+ *   - Progress mirrors AI core usage before the AIO Tracker spawns, then drops to 0
  *   - getEffectMagnitude() reads from AIO Tracker to scale shadow fleet spawn rate
- *   - Events (fireEvent/getEventFrequency) are disabled - AIO Tracker fires the invasion at 100
+ *   - Once the AIO Tracker exists, it owns escalation and fires the invasion at 100
  *   - startAttack() is kept and called by DraconisAIOTracker when tracker reaches 100
  */
 public class DraconisFleetHostileActivityFactor extends BaseHostileActivityFactor
@@ -60,10 +60,6 @@ public class DraconisFleetHostileActivityFactor extends BaseHostileActivityFacto
     private static final Logger log = Global.getLogger(DraconisFleetHostileActivityFactor.class);
 
     public static String RAIDER_FLEET = "$draconisRaider";
-
-    // Nominal progress value returned to HostileActivityEventIntel so DDA stays visible
-    // in the colony crisis bar without driving any HAE events.
-    private static final int NOMINAL_PROGRESS = 100;
 
     public static boolean isCommissioned() {
         String commissionFaction = Misc.getCommissionFactionId();
@@ -110,8 +106,7 @@ public class DraconisFleetHostileActivityFactor extends BaseHostileActivityFacto
     }
 
     public boolean shouldShow(BaseEventIntel intel) {
-        if (getProgress(intel) <= 0) return false;
-        return computeHAEAICoreProgress() > 0;
+        return getProgress(intel) > 0;
     }
 
     @Override
@@ -119,12 +114,13 @@ public class DraconisFleetHostileActivityFactor extends BaseHostileActivityFacto
         if (!playerMeetsColonyThreshold()) return 0;
         if (isCrisisPermanentlyEnded()) return 0;
         if (!checkFactionExists(DRACONIS, true)) return 0;
+        if (isCommissioned() || DraconisAIOTracker.isNexerelinAllied()) return 0;
         // Once the AIO Tracker is running it owns the crisis, so DDA is removed from the HAE bar;
         // shadow fleet spawning (getEffectMagnitude / getSpawnFrequency) is unaffected.
         if (DraconisAIOTracker.get() != null) return 0;
-        // Return nominal progress so DDA has non-zero weight in HAE's event picker before
-        // the tracker is created. rollRandomizedStage weights as frequency × (progress/total × 0.9 + 0.1).
-        return NOMINAL_PROGRESS;
+        // Return actual AI-core progress so HAE never adds hidden crisis points with 0 cores
+        // and the bar total matches the sub-row displayed in addExtraRows().
+        return computeHAEAICoreProgress();
     }
 
     @Override
@@ -219,9 +215,9 @@ public class DraconisFleetHostileActivityFactor extends BaseHostileActivityFacto
     public float getEventFrequency(HostileActivityEventIntel intel, EventStageData stage) {
         if (!playerMeetsColonyThreshold()) return 0f;
         if (isCrisisPermanentlyEnded()) return 0f;
+        if (isCommissioned() || DraconisAIOTracker.isNexerelinAllied()) return 0f;
         // Same gate as shouldShow(): without AI cores in any player industry the DDA has no
-        // casus belli, so HAE must never select it (previously the tracker could be created
-        // invisibly and the baseline floor would drive it to invasion on its own).
+        // casus belli, so HAE must never select it.
         if (computeHAEAICoreProgress() <= 0) return 0f;
         if (stage.id != Stage.HA_EVENT) return 0f;
         if (DraconisAIOTracker.get() != null) return 0f; // tracker already running
@@ -459,7 +455,7 @@ public class DraconisFleetHostileActivityFactor extends BaseHostileActivityFacto
         float total = 0f;
         for (StarSystemAPI system : Misc.getPlayerSystems(false)) {
             for (MarketAPI market : Misc.getMarketsInLocation(system, Factions.PLAYER)) {
-                if (market.getAdmin().getAICoreId() != null) total += admin;
+                if (market.getAdmin() != null && market.getAdmin().getAICoreId() != null) total += admin;
                 for (Industry ind : market.getIndustries()) {
                     String core = ind.getAICoreId();
                     if (Commodities.ALPHA_CORE.equals(core)) total += alpha;

@@ -124,7 +124,7 @@ public class DraconisAIOTracker extends BaseEventIntel {
     }
 
     /** True if the player (or their ruling faction, under Nexerelin) shares a formal alliance with Draconis. */
-    private static boolean isNexerelinAllied() {
+    public static boolean isNexerelinAllied() {
         if (!Global.getSettings().getModManager().isModEnabled("nexerelin")) return false;
         try {
             exerelin.campaign.alliances.Alliance alliance = exerelin.campaign.AllianceManager.getPlayerAlliance(true);
