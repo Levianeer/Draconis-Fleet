@@ -25,22 +25,22 @@ public class MissionDefinition implements MissionDefinitionPlugin {
 
 		// Set up the player's fleet - Draconis Strike Fleet
         // Flagship
-        api.addToFleet(FleetSide.PLAYER, "XLII_altais_Elite", FleetMemberType.SHIP, "Kori's Wrath", true);
+        api.addToFleet(FleetSide.PLAYER, "XLII_altais_Elite", FleetMemberType.SHIP, "Judgment's Horizon", true);
 
         // Capital ships
         api.addToFleet(FleetSide.PLAYER, "XLII_dziban_Elite", FleetMemberType.SHIP, "Abstract Endurance", false);
         api.addToFleet(FleetSide.PLAYER, "XLII_alwaid_Elite", FleetMemberType.SHIP, "Apostle's Creed", false);
 
         // Cruiser line
-        api.addToFleet(FleetSide.PLAYER, "XLII_eltanin_Elite", FleetMemberType.SHIP, "Steadfast Resolve", false);
-        api.addToFleet(FleetSide.PLAYER, "XLII_juni_Elite", FleetMemberType.SHIP, "Defiant", false);
+        api.addToFleet(FleetSide.PLAYER, "XLII_eltanin_Elite", FleetMemberType.SHIP, "Resolute", false);
+        api.addToFleet(FleetSide.PLAYER, "XLII_juni_Elite", FleetMemberType.SHIP, "Unto the Breach", false);
         api.addToFleet(FleetSide.PLAYER, "XLII_juza_Elite", FleetMemberType.SHIP, "Atlas", false);
 
         // Destroyer screen
-		api.addToFleet(FleetSide.PLAYER, "XLII_giausar_Elite", FleetMemberType.SHIP, "Iron Curtain", false);
-		api.addToFleet(FleetSide.PLAYER, "XLII_errakis_Elite", FleetMemberType.SHIP, "Vengeance", false);
+		api.addToFleet(FleetSide.PLAYER, "XLII_giausar_Elite", FleetMemberType.SHIP, "Thermopylae", false);
+		api.addToFleet(FleetSide.PLAYER, "XLII_errakis_Elite", FleetMemberType.SHIP, "Bellicose", false);
         api.addToFleet(FleetSide.PLAYER, "XLII_rastaban_Elite", FleetMemberType.SHIP, "Calcutta", false);
-        api.addToFleet(FleetSide.PLAYER, "XLII_shaobi_Elite", FleetMemberType.SHIP, "Thunderbolt", false);
+        api.addToFleet(FleetSide.PLAYER, "XLII_shaobi_Elite", FleetMemberType.SHIP, "Strident", false);
 
 		// Fast frigate support
         api.addToFleet(FleetSide.PLAYER, "XLII_alruba_Elite", FleetMemberType.SHIP, "Swift Justice", false);
@@ -49,29 +49,29 @@ public class MissionDefinition implements MissionDefinitionPlugin {
 
 		// Set up the enemy fleet - Hegemony Compliance Battlegroup
 		// Flagship
-		api.addToFleet(FleetSide.ENEMY, "onslaught_Elite", FleetMemberType.SHIP, "Hegemon's Will", false);
+		api.addToFleet(FleetSide.ENEMY, "onslaught_Elite", FleetMemberType.SHIP, "Legacy of the Domain", false);
 
         // Capital ships
         api.addToFleet(FleetSide.ENEMY, "legion_Strike", FleetMemberType.SHIP, "Babylonian", false);
         api.addToFleet(FleetSide.ENEMY, "legion_Strike", FleetMemberType.SHIP, "All Of Our Hopes", false);
 
 		// Cruiser line
-		api.addToFleet(FleetSide.ENEMY, "dominator_Assault", FleetMemberType.SHIP, "Joseph", false);
-        api.addToFleet(FleetSide.ENEMY, "dominator_Assault", FleetMemberType.SHIP, "Enforcer", false);
+		api.addToFleet(FleetSide.ENEMY, "dominator_Assault", FleetMemberType.SHIP, "Victory of Maxios", false);
+        api.addToFleet(FleetSide.ENEMY, "dominator_Assault", FleetMemberType.SHIP, "Indefatigable", false);
         api.addToFleet(FleetSide.ENEMY, "eagle_Assault", FleetMemberType.SHIP, "Voyageur", false);
         api.addToFleet(FleetSide.ENEMY, "eagle_Assault", FleetMemberType.SHIP, "Home Away", false);
-		api.addToFleet(FleetSide.ENEMY, "falcon_Attack", FleetMemberType.SHIP, "Compliance", false);
-		api.addToFleet(FleetSide.ENEMY, "falcon_Attack", FleetMemberType.SHIP, "Authority", false);
+		api.addToFleet(FleetSide.ENEMY, "falcon_Attack", FleetMemberType.SHIP, "Concordia", false);
+		api.addToFleet(FleetSide.ENEMY, "falcon_Attack", FleetMemberType.SHIP, "Vindicator", false);
 
 		// Destroyer screen
-		api.addToFleet(FleetSide.ENEMY, "hammerhead_Balanced", FleetMemberType.SHIP, "Retribution", false);
+		api.addToFleet(FleetSide.ENEMY, "hammerhead_Balanced", FleetMemberType.SHIP, "Dauntless", false);
         api.addToFleet(FleetSide.ENEMY, "hammerhead_Balanced", FleetMemberType.SHIP, "Bright Tide", false);
-		api.addToFleet(FleetSide.ENEMY, "enforcer_Balanced", FleetMemberType.SHIP, "Lawbringer", false);
-		api.addToFleet(FleetSide.ENEMY, "sunder_Assault", FleetMemberType.SHIP, "Storm", false);
+		api.addToFleet(FleetSide.ENEMY, "enforcer_Balanced", FleetMemberType.SHIP, "Aequitas", false);
+		api.addToFleet(FleetSide.ENEMY, "sunder_Assault", FleetMemberType.SHIP, "Fulgora", false);
 
 		// Picket frigates
-		api.addToFleet(FleetSide.ENEMY, "lasher_CS", FleetMemberType.SHIP, "Watchful", false);
-		api.addToFleet(FleetSide.ENEMY, "wolf_CS", FleetMemberType.SHIP, "Guardian", false);
+		api.addToFleet(FleetSide.ENEMY, "lasher_CS", FleetMemberType.SHIP, "Vigilant", false);
+		api.addToFleet(FleetSide.ENEMY, "wolf_CS", FleetMemberType.SHIP, "Tenacious", false);
 
 		// Set up the map - Kori High Orbit
 		float width = 10000f;
