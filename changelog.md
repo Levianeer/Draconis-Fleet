@@ -1,3 +1,10 @@
+Version 0.7.92 (Save-compatible with 0.7.9)
+
+BUG FIXES:
+- Fixed owning 2 or more colonies (or Nexerelin outposts) silently adding maximum monthly Colony Crisis points (+60) even with no AI cores installed.
+  - The Draconis colony crisis factor now contributes its actual AI core progress (0 with no cores installed) instead of a fixed 100.
+  - Commissioned players and Nexerelin allies no longer accrue Draconis Colony Crisis progress or trigger the AIO assessment.
+
 Version 0.7.91 (Save-compatible with 0.7.9)
 
 BUG FIXES:
