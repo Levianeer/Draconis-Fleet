@@ -112,7 +112,22 @@ public class DraconisAIOTracker extends BaseEventIntel {
     public static void createIfNecessary() {
         if (get() != null) return;
         if (DRACONIS.equals(Misc.getCommissionFactionId())) return;
+        if (isNexerelinAllied()) {
+            log.info("DDA: AIO Tracker creation blocked - player is allied with Draconis (Nexerelin)");
+            return;
+        }
         new DraconisAIOTracker();
+    }
+
+    /** True if the player (or their ruling faction, under Nexerelin) shares a formal alliance with Draconis. */
+    public static boolean isNexerelinAllied() {
+        if (!Global.getSettings().getModManager().isModEnabled("nexerelin")) return false;
+        try {
+            exerelin.campaign.alliances.Alliance alliance = exerelin.campaign.AllianceManager.getPlayerAlliance(true);
+            return alliance != null && alliance.getMembersCopy().contains(DRACONIS);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     // ==================== Construction ====================
