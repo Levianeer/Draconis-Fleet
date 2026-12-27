@@ -33,7 +33,7 @@ Monthly ticks sum contributions from pluggable factor classes in `crisis/factors
 
 ## Suppression & Pausing
 
-- Commission pauses the tracker.
+- Commission pauses the tracker, and both commission and Nexerelin alliance suppress DDA HAE progress and block tracker creation.
 - Payment suppression negotiated via `DraconisAIOPaymentBarEvent` (`campaign/events/`) at colony bars, creating a `DraconisAIOPaymentDealIntel` (`crisis/deal/`) that deducts credits monthly.
 - `DraconisFleetCombatListener` (`crisis/listener/`) is a transient re-registered listener that adds +5 tracker points per DDA/XLII engagement.
 - `DraconisHostileActivityManager` (`crisis/util/`) is a one-shot registration script.
